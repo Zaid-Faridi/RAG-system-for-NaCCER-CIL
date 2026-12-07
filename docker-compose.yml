@@ -1,0 +1,72 @@
+version: "3.9"
+
+services:
+  qdrant:
+    image: qdrant/qdrant
+    container_name: qdrant
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - qdrant_storage:/qdrant/storage
+
+  mongodb:
+    image: mongo:7.0
+    container_name: mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
+    environment:
+      - MONGO_INITDB_DATABASE=proposal_evaluation
+    restart: unless-stopped
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/proposal_evaluation --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mongo-express:
+    image: mongo-express:latest
+    container_name: mongo-express
+    ports:
+      - "8081:8081"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    environment:
+      - ME_CONFIG_MONGODB_URL=mongodb://mongodb:27017/
+      - ME_CONFIG_MONGODB_SERVER=mongodb
+      - ME_CONFIG_BASICAUTH_USERNAME=admin
+      - ME_CONFIG_BASICAUTH_PASSWORD=admin
+      - ME_CONFIG_MONGODB_ENABLE_ADMIN=true
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: document_processor_app
+    depends_on:
+      qdrant:
+        condition: service_started
+      mongodb:
+        condition: service_healthy
+    environment:
+      # Gemini / Google AI key comes from your local .env (recommended) or you can set here
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - QDRANT_HOST=qdrant
+      - QDRANT_PORT=6333
+      # MongoDB connection (when running in Docker, use service name)
+      - MONGODB_URI=${MONGODB_URI:-mongodb://mongodb:27017/proposal_evaluation}
+      - MONGODB_DB=${MONGODB_DB:-proposal_evaluation}
+    volumes:
+      - .:/app
+    working_dir: /app
+    command: ["python", "main.py"]
+
+volumes:
+  qdrant_storage:
+  mongodb_data:
+  mongodb_config:
+
+

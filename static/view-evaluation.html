@@ -1,0 +1,3930 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Evaluation - Proposal Evaluation System</title>
+    <link rel="stylesheet" href="/static/css/shared.css">
+    <link rel="stylesheet" href="/static/css/evaluation.css">
+    <style>
+        /* Base responsive styles - ensure full width stretching */
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            overflow-x: hidden;
+        }
+        
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+        
+        /* Side Navigator Styles */
+        .evaluation-layout {
+            display: flex;
+            gap: 0;
+            align-items: flex-start;
+        }
+        
+        .side-navigator {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 280px;
+            min-width: 280px;
+            background: white;
+            border: none;
+            border-right: 2px solid #e0e0e0;
+            border-radius: 0;
+            padding: 0;
+            box-shadow: none;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+        
+        .side-navigator h3 {
+            padding: 20px 20px 15px 20px;
+        }
+        
+        #nodeNavigatorList {
+            padding: 10px 0;
+        }
+        
+        .side-navigator h3 {
+            margin: 0 0 15px 0;
+            color: #667eea;
+            font-size: 1.2em;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .nav-node-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            margin: 0;
+            background: transparent;
+            border: none;
+            border-left: 3px solid transparent;
+            border-bottom: 1px solid #e8e8e8;
+            border-radius: 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: #333;
+        }
+        
+        .nav-node-item:last-child {
+            border-bottom: none;
+        }
+        
+        .nav-node-item:hover {
+            background: #f5f5f5;
+            border-left-color: #667eea;
+        }
+        
+        .nav-node-item.active {
+            background: #f0f0f0;
+            color: #667eea;
+            border-left-color: #667eea;
+            font-weight: 600;
+        }
+        
+        .nav-node-item.active:hover {
+            background: #e9ecef;
+        }
+        
+        .nav-node-name {
+            font-weight: 500;
+            font-size: 0.95em;
+            flex: 1;
+        }
+        
+        .nav-node-item.active .nav-node-name {
+            font-weight: 600;
+        }
+        
+        .nav-node-score {
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+        
+        .nav-node-item.active .nav-node-score {
+            color: #667eea;
+        }
+        
+        .nav-node-item:not(.active) .nav-node-score.high {
+            color: #28a745;
+        }
+        
+        .nav-node-item:not(.active) .nav-node-score.medium {
+            color: #ffc107;
+        }
+        
+        .nav-node-item:not(.active) .nav-node-score.low {
+            color: #dc3545;
+        }
+        
+        .main-content {
+            flex: 1;
+            min-width: 0;
+            margin-left: 280px;
+        }
+        
+        .mobile-nav-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1000;
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1.2em;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .mobile-nav-toggle:hover {
+            background: #5568d3;
+        }
+        
+        @media (max-width: 1024px) {
+            .evaluation-layout {
+                flex-direction: column;
+            }
+            
+            .side-navigator {
+                position: fixed;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                width: 100%;
+                height: 100vh;
+                max-height: none;
+                display: none;
+                border-right: none;
+                border-bottom: 2px solid #e0e0e0;
+            }
+            
+            .side-navigator.mobile-open {
+                display: block;
+            }
+            
+            .mobile-nav-toggle {
+                display: block;
+            }
+            
+            .main-content {
+                width: 100%;
+                margin-left: 0;
+            }
+        }
+        
+        .final-score-section {
+            background: linear-gradient(135deg, #ff8c00 0%, #ff6600 100%);
+            border: 2px solid orange;
+            color: white;
+            padding: 22px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .final-score-section h2 {
+            margin-top: 0;
+            margin-bottom: 11px;
+            color: white;
+            font-size: 1.3em;
+        }
+        
+        .final-score-display {
+            font-size: 2.6em;
+            font-weight: bold;
+            color: white;
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .final-score-recommendation {
+            font-size: 1em;
+            color: white;
+            font-weight: 600;
+            margin-top: 11px;
+            padding: 7px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+        }
+        
+        .summary-section {
+            background: white;
+            border: 2px solid orange;
+            color: black;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-section h2 {
+            margin-top: 0;
+            color: black;
+        }
+        
+        .summary-text {
+            font-size: 1.05em;
+            line-height: 1.8;
+            margin: 0;
+        }
+        
+        .summary-text strong {
+            color: black;
+            font-weight: 600;
+        }
+        
+        .red-flags-section {
+            background: white;
+            border: 2px solid orange;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .red-flags-section.with-pdf {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        
+        .red-flags-content {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .red-flags-pdf-viewer {
+            flex: 1;
+            min-width: 0;
+            display: none;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #f5f5f5;
+            max-height: 80vh;
+        }
+        
+        .red-flags-pdf-viewer.active {
+            display: block;
+        }
+        
+        .red-flags-pdf-viewer-header {
+            padding: 10px 15px;
+            background: white;
+            border-bottom: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .red-flags-pdf-viewer-header h4 {
+            margin: 0;
+            font-size: 0.9em;
+            color: #333;
+        }
+        
+        .red-flags-pdf-viewer-header button {
+            background: #ff8c00;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+        }
+        
+        .red-flags-pdf-viewer-header button:hover {
+            background: #ff6600;
+        }
+        
+        .red-flags-pdf-iframe {
+            width: 100%;
+            height: calc(80vh - 50px);
+            border: none;
+        }
+        
+        .red-flags-section h3 {
+            color: black;
+            margin-top: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        
+        .pdf-viewer-toggle-btn {
+            background: #ff8c00;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        
+        .pdf-viewer-toggle-btn:hover {
+            background: #ff6600;
+            transform: translateY(-1px);
+        }
+        
+        .pdf-viewer-toggle-btn.active {
+            background: #ff4500;
+        }
+        
+        .pdf-viewer-toggle-btn.active:hover {
+            background: #e63900;
+        }
+        
+        .red-flag-item {
+            background: white;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .red-flag-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .red-flag-message {
+            font-weight: 600;
+            color: #721c24;
+            margin-bottom: 8px;
+        }
+        
+        .red-flag-location {
+            font-size: 0.9em;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .red-flag-location a {
+            color: #ff8c00;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        .red-flag-location a:hover {
+            text-decoration: underline;
+            color: #ff6600;
+        }
+        
+        .no-red-flags {
+            text-align: center;
+            padding: 20px;
+            color: #28a745;
+            font-weight: 600;
+        }
+        
+        /* Hide the final score card from the bottom evaluation results section */
+        #evaluationResults .score-card {
+            display: none;
+        }
+        
+        /* Stats Section Styles */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .scores-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        @media (max-width: 1024px) {
+            .scores-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (min-width: 1400px) {
+            .scores-row {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        /* Radar Chart Styles */
+        .radar-chart-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            min-height: 400px;
+        }
+        
+        .radar-chart {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            aspect-ratio: 1;
+            margin: 0 auto;
+        }
+        
+        .radar-chart-svg {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .radar-grid {
+            fill: none;
+            stroke: #e0e0e0;
+            stroke-width: 1;
+        }
+        
+        .radar-axis {
+            stroke: #ccc;
+            stroke-width: 1;
+        }
+        
+        .radar-label {
+            font-size: 11px;
+            fill: #333;
+            font-weight: 500;
+            text-anchor: middle;
+            dominant-baseline: middle;
+        }
+        
+        .radar-area {
+            fill: rgba(102, 126, 234, 0.25);
+            stroke: #667eea;
+            stroke-width: 2.5;
+            transition: all 0.3s ease;
+        }
+        
+        .radar-area:hover {
+            fill: rgba(102, 126, 234, 0.4);
+            stroke-width: 3.5;
+        }
+        
+        .radar-confidence-area {
+            fill: rgba(118, 75, 162, 0.25);
+            stroke: #764ba2;
+            stroke-width: 2.5;
+            transition: all 0.3s ease;
+        }
+        
+        .radar-confidence-area:hover {
+            fill: rgba(118, 75, 162, 0.4);
+            stroke-width: 3.5;
+        }
+        
+        .radar-weight-area {
+            fill: rgba(255, 165, 0, 0.15);
+            stroke: #ffa500;
+            stroke-width: 2;
+            stroke-dasharray: 4,4;
+            transition: all 0.3s ease;
+        }
+        
+        .radar-weight-area:hover {
+            fill: rgba(255, 165, 0, 0.25);
+            stroke-width: 3;
+        }
+        
+        .radar-weight-point {
+            fill: #ffa500;
+            stroke: white;
+            stroke-width: 2;
+            r: 4;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .radar-weight-point:hover {
+            r: 6;
+            fill: #ff8c00;
+        }
+        
+        .radar-weight-label {
+            font-size: 9px;
+            fill: #ffa500;
+            font-weight: 600;
+            text-anchor: middle;
+            dominant-baseline: middle;
+            opacity: 0.9;
+        }
+        
+        .radar-point {
+            fill: #667eea;
+            stroke: white;
+            stroke-width: 2.5;
+            r: 5;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .radar-point:hover {
+            r: 7;
+            fill: #764ba2;
+        }
+        
+        .radar-confidence-point {
+            fill: #764ba2;
+            stroke: white;
+            stroke-width: 2.5;
+            r: 5;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .radar-confidence-point:hover {
+            r: 7;
+            fill: #667eea;
+        }
+        
+        .radar-confidence-label {
+            font-size: 10px;
+            fill: #764ba2;
+            font-weight: 600;
+            text-anchor: middle;
+            dominant-baseline: middle;
+        }
+        
+        .novelty-chart-card {
+            grid-column: 1 / -1;
+            margin-bottom: 20px;
+        }
+        
+        .novelty-chart-container {
+            display: grid;
+            grid-template-columns: minmax(250px, 300px) 1fr;
+            gap: 30px;
+            padding: 20px;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .novelty-gauge-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .novelty-gauge-svg {
+            width: 100%;
+            height: 200px;
+            overflow: visible;
+        }
+        
+        .novelty-status-badge {
+            margin-top: 15px;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        .novelty-status-badge.status-positive {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .novelty-column-chart-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .novelty-column-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .novelty-column-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .novelty-column-label {
+            font-size: 0.85em;
+            color: #666;
+            font-weight: 600;
+            min-width: 200px;
+        }
+        
+        .novelty-column-bar-container {
+            position: relative;
+            width: 100%;
+            height: 25px;
+            background: #f0f0f0;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .novelty-column-bar {
+            height: 100%;
+            border-radius: 4px 0 0 4px;
+            transition: width 0.3s ease;
+            min-width: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+        }
+        
+        .novelty-column-value {
+            font-size: 0.9em;
+            font-weight: 600;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .novelty-column-details {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            font-size: 0.8em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .novelty-column-details span:first-child {
+            font-weight: 600;
+        }
+        
+        .novelty-main-score {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .novelty-score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .novelty-score-inner {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .novelty-score-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #28a745;
+            line-height: 1;
+        }
+        
+        .novelty-score-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .novelty-metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        
+        .novelty-metric-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .novelty-metric-label {
+            font-size: 0.85em;
+            color: #666;
+            font-weight: 600;
+        }
+        
+        .novelty-metric-bar {
+            position: relative;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .novelty-metric-fill {
+            height: 100%;
+            border-radius: 15px;
+            transition: width 0.3s ease;
+        }
+        
+        .novelty-metric-value {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.85em;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .novelty-metric-value-large {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            text-align: center;
+            padding: 10px 0;
+        }
+        
+        .novelty-status-grid {
+            grid-column: 1 / -1;
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        
+        .novelty-status-item {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8f9fa;
+        }
+        
+        .novelty-status-item.status-positive {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .novelty-status-item.status-negative {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .novelty-status-icon {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+        
+        .novelty-status-text {
+            font-size: 1em;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .novelty-chart-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .novelty-metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .stat-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .stat-card h3 {
+            margin: 0 0 15px 0;
+            color: #667eea;
+            font-size: 1.1em;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .bar-chart {
+            margin: 20px 0;
+        }
+        
+        .bar-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .bar-label {
+            min-width: 150px;
+            font-size: 0.9em;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .bar-container {
+            flex: 1;
+            height: 30px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin: 0 10px;
+            position: relative;
+        }
+        
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            transition: width 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 10px;
+            color: white;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .bar-fill.high {
+            background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+        }
+        
+        .bar-fill.medium {
+            background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%);
+        }
+        
+        .bar-fill.low {
+            background: linear-gradient(90deg, #dc3545 0%, #c82333 100%);
+        }
+        
+        .bar-value {
+            min-width: 60px;
+            text-align: right;
+            font-size: 0.9em;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .comparative-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .comparative-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .comparative-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .comparative-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .score-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+        
+        .score-badge.high {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .score-badge.medium {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .score-badge.low {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .pie-chart-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            gap: 30px;
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .donut-chart-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: auto;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+        
+        .pie-chart {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25), 0 0 0 8px rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .pie-chart:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3), 0 0 0 12px rgba(102, 126, 234, 0.15);
+        }
+        
+        .donut-center {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                inset 0 2px 10px rgba(0, 0, 0, 0.1),
+                0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 10;
+            border: 3px solid rgba(102, 126, 234, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .donut-chart-wrapper:hover .donut-center {
+            border-color: rgba(102, 126, 234, 0.3);
+            box-shadow: 
+                inset 0 2px 10px rgba(0, 0, 0, 0.1),
+                0 6px 20px rgba(102, 126, 234, 0.2);
+        }
+        
+        .donut-center-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        
+        .donut-center-value {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: #667eea;
+            line-height: 1;
+            text-shadow: 0 2px 4px rgba(102, 126, 234, 0.2);
+            transition: transform 0.3s ease;
+        }
+        
+        .donut-chart-wrapper:hover .donut-center-value {
+            transform: scale(1.1);
+        }
+        
+        .donut-center-unit {
+            font-size: 0.75em;
+            color: #999;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        
+        .pie-chart-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: min(250px, 100%);
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .pie-legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-radius: 4px;
+            transition: background 0.2s;
+        }
+        
+        .pie-legend-item:hover {
+            background: #f0f0f0;
+        }
+        
+        .pie-legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+        
+        .pie-legend-label {
+            flex: 1;
+            font-size: 0.9em;
+            color: #333;
+        }
+        
+        .pie-legend-value {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 0.9em;
+        }
+        
+        .pie-legend-percent {
+            font-size: 0.85em;
+            color: #666;
+            min-width: 50px;
+            text-align: right;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .stats-grid-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+            text-align: center;
+        }
+        
+        .stats-grid-item .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 5px 0;
+        }
+        
+        .stats-grid-item .label {
+            font-size: 0.85em;
+            color: #666;
+        }
+        
+        @media (max-width: 768px) {
+            .red-flags-section.with-pdf {
+                flex-direction: column;
+            }
+            
+            .red-flags-pdf-viewer {
+                max-height: 50vh;
+            }
+            
+            .red-flags-pdf-iframe {
+                height: calc(50vh - 50px);
+            }
+            
+            .red-flags-section h3 {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .pdf-viewer-toggle-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Hide top navigation tabs - only show side navigator */
+        .node-tabs {
+            display: none !important;
+        }
+        
+        /* Responsive Stretching - Ensure elements stretch horizontally across all screen sizes */
+        .container {
+            width: 100%;
+            max-width: 100%;
+            padding: 20px 20px 20px 0;
+            box-sizing: border-box;
+        }
+        
+        .evaluation-layout {
+            width: 100%;
+            max-width: 100%;
+        }
+        
+        .main-content {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+            padding: 20px;
+        }
+        
+        /* Ensure all cards and sections stretch */
+        .card,
+        .final-score-section,
+        .summary-section,
+        .red-flags-section,
+        .stat-card {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        /* Stretch tables horizontally */
+        .comparative-table {
+            width: 100%;
+            max-width: 100%;
+            table-layout: auto;
+            box-sizing: border-box;
+        }
+        
+        /* Responsive charts and containers */
+        .stats-container,
+        .scores-row,
+        .pie-chart-container,
+        .radar-chart-container,
+        .novelty-chart-container {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        /* Responsive bar charts */
+        .bar-chart,
+        .bar-item,
+        .bar-container {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        /* Responsive pie charts */
+        .donut-chart-wrapper {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .pie-chart {
+            width: 100%;
+            max-width: 100%;
+            aspect-ratio: 1;
+            box-sizing: border-box;
+        }
+        
+        /* Responsive radar chart */
+        .radar-chart {
+            width: 100%;
+            max-width: 100%;
+            aspect-ratio: 1;
+            box-sizing: border-box;
+        }
+        
+        .radar-chart-svg {
+            width: 100%;
+            height: 100%;
+        }
+        
+        /* Responsive novelty gauge */
+        .novelty-gauge-svg {
+            width: 100%;
+            max-width: 100%;
+            height: auto;
+            aspect-ratio: 1;
+        }
+        
+        /* Responsive column charts */
+        .novelty-column-chart-container,
+        .novelty-column-item,
+        .novelty-column-bar-container {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        /* Ensure all content sections stretch */
+        .node-content {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        #evaluationResults {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        /* Responsive text and content */
+        .summary-text,
+        .red-flags-content {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        /* Responsive PDF viewer */
+        .red-flags-pdf-viewer {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .red-flags-pdf-iframe {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        /* Responsive grid layouts */
+        .stats-grid {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .novelty-metrics-grid {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        /* Responsive legend */
+        .pie-chart-legend {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        /* Medium screens (tablets) */
+        @media (min-width: 769px) and (max-width: 1200px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .scores-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .novelty-chart-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .pie-chart-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .donut-chart-wrapper {
+                max-width: 500px;
+            }
+        }
+        
+        /* Large screens - ensure full width usage */
+        @media (min-width: 1201px) {
+            .container {
+                max-width: 100%;
+                padding: 20px 40px;
+            }
+            
+            .evaluation-layout {
+                max-width: 100%;
+            }
+        }
+        
+        /* Extra large screens */
+        @media (min-width: 1600px) {
+            .container {
+                padding: 20px 60px;
+            }
+        }
+        
+        /* Ensure all flex containers stretch */
+        .red-flags-section.with-pdf {
+            width: 100%;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        
+        /* Responsive bar labels */
+        .bar-label {
+            min-width: auto;
+            flex-shrink: 0;
+        }
+        
+        @media (min-width: 769px) {
+            .bar-label {
+                min-width: 150px;
+            }
+        }
+        
+        /* Responsive novelty column labels */
+        .novelty-column-label {
+            min-width: auto;
+        }
+        
+        @media (min-width: 769px) {
+            .novelty-column-label {
+                min-width: 200px;
+            }
+        }
+        
+        /* Ensure pie chart legend is responsive */
+        @media (max-width: 768px) {
+            .pie-chart-legend {
+                min-width: 100%;
+            }
+        }
+        
+        /* Fix for fixed width elements that should stretch */
+        .novelty-score-circle,
+        .novelty-score-inner {
+            width: 100%;
+            max-width: 200px;
+            aspect-ratio: 1;
+        }
+        
+        /* Ensure all images and SVGs are responsive */
+        img,
+        svg {
+            max-width: 100%;
+            height: auto;
+        }
+        
+        /* ============================================
+           A4 PRINT STYLES - Optimized for Printing
+           ============================================ */
+        @media print {
+            /* A4 Page Size: 210mm x 297mm (8.27" x 11.69") */
+            @page {
+                size: A4;
+                margin: 8mm 10mm 8mm 10mm; /* Top, Right, Bottom, Left */
+            }
+            
+            /* Hide non-essential elements when printing */
+            .side-navigator,
+            .mobile-nav-toggle,
+            .pdf-viewer-toggle-btn,
+            .red-flags-pdf-viewer,
+            .red-flags-pdf-viewer-header,
+            button,
+            .nav-node-item,
+            #loadingCard,
+            #errorMessage {
+                display: none !important;
+            }
+            
+            /* Base print styles */
+            html, body {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                background: white;
+                color: black;
+                font-size: 12px;
+                line-height: 1.3;
+            }
+            
+            .container {
+                width: 100%;
+                max-width: 100%;
+                padding: 0;
+                margin: 0;
+            }
+            
+            .evaluation-layout {
+                display: block;
+            }
+            
+            .main-content {
+                width: 100%;
+                max-width: 100%;
+                padding: 0;
+                margin: 0;
+            }
+            
+            /* Show all node contents */
+            .node-content {
+                display: block !important;
+                page-break-inside: avoid;
+                break-inside: avoid;
+                margin-bottom: 4mm;
+                padding: 4mm;
+            }
+            
+            #evaluationResults {
+                display: block !important;
+            }
+            
+            #evaluationResults .node-content {
+                display: block !important;
+            }
+            
+            /* Hide tabs */
+            .node-tabs {
+                display: none !important;
+            }
+            
+            /* Final score section */
+            .final-score-section {
+                page-break-inside: avoid;
+                break-inside: avoid;
+                margin-bottom: 4mm;
+                padding: 4mm;
+                border: 2px solid #000 !important;
+                background: #ff6600 !important;
+                background-image: none !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .final-score-section h2 {
+                color: white !important;
+                font-size: 13px !important;
+                margin-bottom: 2mm !important;
+            }
+            
+            .final-score-display {
+                font-size: 20px !important;
+                margin: 3mm 0 !important;
+                color: white !important;
+                text-shadow: none !important;
+            }
+            
+            .final-score-recommendation {
+                color: white !important;
+                background: rgba(0, 0, 0, 0.3) !important;
+                border: 1px solid rgba(255, 255, 255, 0.5) !important;
+                font-size: 11px !important;
+                padding: 2mm 4mm !important;
+            }
+            
+            /* Summary section */
+            .summary-section {
+                page-break-inside: avoid;
+                break-inside: avoid;
+                margin-bottom: 4mm;
+                padding: 4mm;
+                border: 1px solid #000;
+            }
+            
+            .summary-text {
+                font-size: 12px;
+                line-height: 1.3;
+            }
+            
+            /* Red flags section */
+            .red-flags-section {
+                page-break-inside: avoid;
+                break-inside: avoid;
+                margin-bottom: 4mm;
+                padding: 4mm;
+                border: 1px solid #000;
+            }
+            
+            .red-flag-item {
+                page-break-inside: avoid;
+                break-inside: avoid;
+                margin-bottom: 3mm;
+                padding: 3mm;
+                border-left: 2px solid #000;
+            }
+            
+            /* Stats and charts */
+            .stats-container,
+            .scores-row {
+                page-break-inside: avoid;
+                break-inside: avoid;
+                margin-bottom: 4mm;
+                display: block;
+                gap: 3mm;
+            }
+            
+            .stat-card {
+                page-break-inside: avoid;
+                break-inside: avoid;
+                margin-bottom: 4mm;
+                padding: 4mm;
+                border: 1px solid #000;
+                width: 100%;
+                max-width: 100%;
+            }
+            
+            .stat-card h3 {
+                font-size: 13px !important;
+                margin-bottom: 3mm !important;
+                padding-bottom: 2mm !important;
+            }
+            
+            /* Charts */
+            .radar-chart-container,
+            .pie-chart-container,
+            .novelty-chart-container {
+                page-break-inside: avoid;
+                break-inside: avoid;
+                margin: 4mm 0;
+                max-width: 100%;
+                padding: 3mm;
+            }
+            
+            /* Tables */
+            .comparative-table {
+                page-break-inside: auto;
+                break-inside: auto;
+                width: 100%;
+                font-size: 11px;
+                margin: 3mm 0;
+            }
+            
+            .comparative-table th {
+                padding: 3mm !important;
+                font-size: 11px !important;
+                background: #333333 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            .comparative-table td {
+                padding: 3mm !important;
+                font-size: 11px !important;
+            }
+            
+            /* Bar charts */
+            .bar-chart,
+            .bar-item {
+                page-break-inside: avoid;
+                break-inside: avoid;
+                margin: 2mm 0;
+            }
+            
+            .bar-container {
+                max-width: 100%;
+                height: 18px !important;
+            }
+            
+            /* Headings */
+            h1, h2, h3, h4, h5, h6 {
+                page-break-after: avoid;
+                break-after: avoid;
+                margin-top: 3mm;
+                margin-bottom: 2mm;
+                font-size: 13px !important;
+            }
+            
+            /* Ensure colors are visible in print */
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+            
+            /* Score badges */
+            .score-badge {
+                border: 1px solid #000;
+                padding: 2mm 4mm;
+            }
+            
+            /* Bar fills */
+            .bar-fill {
+                border: 1px solid #000;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="mobile-nav-toggle" id="mobileNavToggle" onclick="toggleMobileNav()">☰</button>
+        
+        <div class="evaluation-layout">
+            <!-- Side Navigator -->
+            <div class="side-navigator" id="sideNavigator">
+                <h3>Evaluation Nodes</h3>
+                <div id="nodeNavigatorList"></div>
+            </div>
+            
+            <!-- Main Content -->
+            <div class="main-content">
+                <!-- Summary Node Content -->
+                <div id="node-summary" class="node-content active" style="display: block;">
+                    <div id="summaryFinalScore"></div>
+                    <div id="summaryProposalSummary"></div>
+                    <div id="summaryRedFlags"></div>
+                </div>
+        
+        <!-- Evaluation Results Display -->
+        <div id="evaluationResults" style="display: none;"></div>
+        
+        <div class="card" id="loadingCard">
+            <div id="loadingMessage" style="text-align: center; padding: 40px;">
+                <p>Loading evaluation results...</p>
+            </div>
+            <div id="errorMessage" style="display: none; color: #dc3545; padding: 20px; text-align: center;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/applicant-display.js"></script>
+    <script src="/static/js/evaluation-display.js"></script>
+    <script>
+        let currentDocId = null;
+        let parserOutput = null;
+        let evaluationData = null;
+        
+        // Function to get parser output
+        async function getParserOutput(docId) {
+            try {
+                const response = await fetch(`${window.API_BASE || 'http://localhost:8000'}/api/v1/proposals/parsed-document/${docId}`, {
+                    headers: {
+                        'Authorization': window.AUTH_TOKEN || 'Bearer test-token'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Failed to get parser output: ${response.status}`);
+                }
+                
+                return await response.json();
+            } catch (error) {
+                console.error('Error fetching parser output:', error);
+                return null;
+            }
+        }
+        
+        // Function to get PDF URL
+        function getPdfUrl(docId) {
+            return `${window.API_BASE || 'http://localhost:8000'}/api/v1/reviewer/proposals/${docId}/pdf`;
+        }
+        
+        // Function to extract concise proposal summary (5 lines)
+        function extractProposalSummary(data, parserOutput) {
+            // Get sections from parser output
+            const sections = parserOutput && parserOutput.parser_output && parserOutput.parser_output.sections 
+                ? parserOutput.parser_output.sections 
+                : [];
+            
+            // Helper function to find section by ID or title pattern
+            function findSection(sectionId, titlePattern) {
+                return sections.find(s => 
+                    s.section_id === sectionId || 
+                    s.section_id === sectionId.toString() ||
+                    (titlePattern && s.title && s.title.toLowerCase().includes(titlePattern))
+                );
+            }
+            
+            // Helper function to extract text snippet
+            function extractSnippet(text, maxLength = 150) {
+                if (!text) return '';
+                const trimmed = text.trim();
+                if (trimmed.length <= maxLength) return trimmed;
+                const truncated = trimmed.substring(0, maxLength);
+                const lastSpace = truncated.lastIndexOf(' ');
+                if (lastSpace > maxLength * 0.7) {
+                    return truncated.substring(0, lastSpace) + '...';
+                }
+                return truncated + '...';
+            }
+            
+            const summaryLines = [];
+            
+            // Line 1: Project Title and Agency
+            const section1 = findSection("1", "project title");
+            const section2 = findSection("2", "principal implementing agency");
+            let line1 = '';
+            if (section1 && section1.text) {
+                line1 = `This proposal, titled "${extractSnippet(section1.text, 100)}"`;
+            } else {
+                line1 = 'This proposal';
+            }
+            if (section2 && section2.text) {
+                const agencyMatch = section2.text.match(/([A-Z][A-Za-z\s&–-]+(?:Laboratory|Institute|University|Organization|Agency)[A-Za-z\s&–-]*)/);
+                if (agencyMatch) {
+                    line1 += `, submitted by ${extractSnippet(agencyMatch[1], 80)}`;
+                }
+            }
+            line1 += ',';
+            summaryLines.push(line1);
+            
+            // Line 2: Objectives
+            const section4 = findSection("4", "objectives");
+            if (section4 && section4.text) {
+                summaryLines.push(`aims to ${extractSnippet(section4.text.toLowerCase(), 200)}.`);
+            } else {
+                summaryLines.push('focuses on addressing key research and development objectives.');
+            }
+            
+            // Line 3: Technical Approach
+            const section6 = findSection("6", "technical");
+            const section7 = findSection("7", "technical");
+            const technicalSection = section6 || section7;
+            if (technicalSection && technicalSection.text) {
+                summaryLines.push(`The technical approach involves ${extractSnippet(technicalSection.text.toLowerCase(), 200)}.`);
+            } else {
+                summaryLines.push('The proposal outlines a comprehensive technical methodology to achieve its goals.');
+            }
+            
+            // Line 4: Expected Outcomes and Budget
+            const section8 = findSection("8", "expected");
+            const section9 = findSection("9", "budget");
+            const section10 = findSection("10", "budget");
+            const budgetSection = section9 || section10;
+            let line4 = '';
+            if (section8 && section8.text) {
+                line4 = `Expected outcomes include ${extractSnippet(section8.text.toLowerCase(), 150)}`;
+            } else {
+                line4 = 'The proposal anticipates significant impact and outcomes';
+            }
+            if (budgetSection && budgetSection.text) {
+                const budgetMatch = budgetSection.text.match(/(\d+(?:\.\d+)?)\s*(?:lakh|lakhs|crore|crores)/i);
+                if (budgetMatch) {
+                    line4 += ` with a proposed budget of ${budgetMatch[1]} ${budgetMatch[2] || 'lakhs'}`;
+                }
+            }
+            line4 += '.';
+            summaryLines.push(line4);
+            
+            // Line 5: Evaluation Summary
+            const finalScore = ((data.final_score || 0) * 100).toFixed(1);
+            const recommendation = data.recommendation || 'N/A';
+            const formatScoreFn = (typeof window.formatScore === 'function') ? window.formatScore : (score) => {
+                if (score === undefined || score === null) return 'N/A';
+                return (score * 100).toFixed(1) + '%';
+            };
+            summaryLines.push(`The evaluation resulted in a final score of ${finalScore}% with a recommendation of ${recommendation.toUpperCase()}, assessing technical feasibility, impact potential, novelty, commercialization strategy, and team capabilities.`);
+            
+            return summaryLines.join(' ');
+        }
+        
+        // Function to extract red flags with section/page references
+        function extractRedFlags(data, parserOutput) {
+            const redFlags = [];
+            
+            // Helper to infer section from message content
+            function inferSectionFromMessage(message, category) {
+                const lowerMessage = message.toLowerCase();
+                
+                // Financial section mappings
+                if (category === 'Financial' || category === 'Financial Compliance') {
+                    if (lowerMessage.includes('contingency') || lowerMessage.includes('revenue expenditure') || 
+                        lowerMessage.includes('workshop') || lowerMessage.includes('seminar') || 
+                        lowerMessage.includes('salary') || lowerMessage.includes('budget') ||
+                        lowerMessage.includes('grand total') || lowerMessage.includes('section 9')) {
+                        return '9';
+                    }
+                    if (lowerMessage.includes('equipment') || lowerMessage.includes('form-ia') || 
+                        lowerMessage.includes('capital expenditure') || lowerMessage.includes('section 13')) {
+                        return '13';
+                    }
+                    if (lowerMessage.includes('section 10')) return '10';
+                    if (lowerMessage.includes('section 11')) return '11';
+                    if (lowerMessage.includes('section 12')) return '12';
+                    if (lowerMessage.includes('section 14')) return '14';
+                    if (lowerMessage.includes('section 15')) return '15';
+                }
+                
+                // Try to extract section number from message
+                const sectionMatch = message.match(/section\s*(\d+)/i);
+                if (sectionMatch) {
+                    return sectionMatch[1];
+                }
+                
+                // Default financial sections
+                if (category === 'Financial' || category === 'Financial Compliance') {
+                    return '9'; // Default to budget section
+                }
+                
+                // Novelty typically in early sections
+                if (category === 'Novelty') {
+                    return '5'; // Technical approach or objectives
+                }
+                
+                return null;
+            }
+            
+            // Helper to ensure section and page are always set
+            function ensureLocation(flag, message, category) {
+                // If section is missing or empty, try to infer it
+                if (!flag.section || flag.section === '' || flag.section === null || flag.section === undefined) {
+                    flag.section = inferSectionFromMessage(message, category);
+                }
+                
+                // If still no section after inference, use default based on category
+                if (!flag.section || flag.section === '' || flag.section === null || flag.section === undefined) {
+                    if (category === 'Financial' || category === 'Financial Compliance') {
+                        flag.section = '9'; // Default to budget section
+                    } else if (category === 'Novelty') {
+                        flag.section = '5'; // Default to technical approach
+                    } else {
+                        flag.section = '9'; // General default
+                    }
+                }
+                
+                // If page is missing but section exists, find page for section
+                if (!flag.page && flag.section) {
+                    flag.page = findPageForSection(flag.section, parserOutput);
+                }
+                
+                // If still no page, try to find from message
+                if (!flag.page) {
+                    flag.page = findPageForFlag(message, parserOutput, [flag.section].filter(Boolean));
+                }
+                
+                // Final fallback: use section 9 page 1 if nothing found
+                if (!flag.page) {
+                    const fallbackPage = findPageForSection('9', parserOutput) || 1;
+                    flag.page = fallbackPage;
+                }
+                
+                return flag;
+            }
+            
+            // Helper to add flag with mandatory section/page
+            function addFlag(message, category, severity, section, page) {
+                if (message && message.trim()) {
+                    const flag = {
+                        message: message.trim(),
+                        category: category || 'General',
+                        severity: severity || 'medium',
+                        section: section || null,
+                        page: page || null
+                    };
+                    
+                    // Ensure section and page are always set
+                    ensureLocation(flag, message, category);
+                    
+                    redFlags.push(flag);
+                }
+            }
+            
+            // Get red flags from evaluation data
+            if (data.red_flags && Array.isArray(data.red_flags)) {
+                data.red_flags.forEach(flag => {
+                    const flagText = typeof flag === 'string' ? flag : (flag.message || 'General red flag');
+                    const inferredSection = inferSectionFromMessage(flagText, 'General');
+                    const inferredPage = findPageForSection(inferredSection, parserOutput) || findPageForFlag(flagText, parserOutput, [inferredSection].filter(Boolean)) || 1;
+                    addFlag(flagText, 'General', 'high', inferredSection, inferredPage);
+                });
+            }
+            
+            // Extract from module results
+            const moduleScores = data.module_scores || {};
+            
+            // Helper to get node data (checking details structure)
+            function getNodeData(nodeName) {
+                const node = moduleScores[nodeName] || data[`${nodeName}_result`] || {};
+                // If node has details, merge them
+                if (node.details && typeof node.details === 'object') {
+                    return { ...node, ...node.details };
+                }
+                return node;
+            }
+            
+            // Financial red flags - ONLY show compliance violations
+            // Get financial from multiple possible locations
+            let financial = getNodeData('financial');
+            
+            // Rule violations from financial (primary source for compliance violations)
+            if (financial.rule_violations && Array.isArray(financial.rule_violations) && financial.rule_violations.length > 0) {
+                financial.rule_violations.forEach(violation => {
+                    // Extract section - handle array, string, or null/undefined
+                    let section = null;
+                    if (Array.isArray(violation.section) && violation.section.length > 0) {
+                        section = violation.section[0];
+                    } else if (violation.section && typeof violation.section === 'string') {
+                        section = violation.section;
+                    }
+                    
+                    const message = violation.message || violation.rule_name || violation.rule || 'Financial rule violation';
+                    
+                    // If no section found, infer it from the message
+                    if (!section && message) {
+                        section = inferSectionFromMessage(message, 'Financial Compliance');
+                    }
+                    
+                    // Final fallback for Financial Compliance
+                    if (!section) {
+                        section = '9'; // Default to budget section
+                    }
+                    
+                    if (message && message.trim()) {
+                        addFlag(
+                            message,
+                            'Financial Compliance',
+                            violation.severity || 'medium',
+                            section,
+                            findPageForSection(section, parserOutput)
+                        );
+                    }
+                });
+            }
+            
+            // Check decision_data.compliance_checks for violations
+            const decisionData = financial.decision_data || (financial.details && financial.details.decision_data) || {};
+            
+            if (decisionData.compliance_checks) {
+                const complianceChecks = decisionData.compliance_checks;
+                
+                // Check violations array (only violations, not warnings)
+                if (complianceChecks.violations && Array.isArray(complianceChecks.violations) && complianceChecks.violations.length > 0) {
+                    complianceChecks.violations.forEach(violation => {
+                        const message = typeof violation === 'string' 
+                            ? violation 
+                            : (violation.message || violation.rule || violation.rule_name || 'Compliance violation');
+                        
+                        // Extract section - handle array, string, or null/undefined
+                        let section = null;
+                        if (typeof violation === 'object' && violation !== null) {
+                            if (Array.isArray(violation.section) && violation.section.length > 0) {
+                                section = violation.section[0];
+                            } else if (violation.section && typeof violation.section === 'string') {
+                                section = violation.section;
+                            }
+                        }
+                        
+                        // If no section found, infer it from the message
+                        if (!section && message) {
+                            section = inferSectionFromMessage(message, 'Financial Compliance');
+                        }
+                        
+                        // Final fallback for Financial Compliance
+                        if (!section) {
+                            section = '9'; // Default to budget section
+                        }
+                        
+                        if (message && message.trim()) {
+                            addFlag(
+                                message,
+                                'Financial Compliance',
+                                violation.severity || 'high',
+                                section,
+                                findPageForSection(section, parserOutput)
+                            );
+                        }
+                    });
+                }
+            }
+            
+            // Novelty node - ONLY SHOW NOVELTY RED FLAGS
+            const novelty = getNodeData('novelty');
+            
+            // Novelty concerns (duplicate detection)
+            if (novelty.is_duplicate === true) {
+                const section = '5'; // Technical approach or objectives section
+                const page = findPageForSection(section, parserOutput) || 
+                           findPageForSection('4', parserOutput) || 
+                           findPageForSection('6', parserOutput) || 1;
+                addFlag('Proposal shows high similarity to existing proposals (potential duplicate)', 'Novelty', 'high', section, page);
+            }
+            
+            // Novelty low scores
+            const noveltyScore = novelty.score || novelty.novelty_score || 0;
+            if (noveltyScore < 0.5) {
+                const section = '5'; // Technical approach or objectives section
+                const page = findPageForSection(section, parserOutput) || 
+                           findPageForSection('4', parserOutput) || 
+                           findPageForSection('6', parserOutput) || 1;
+                addFlag(`Low novelty score (${(noveltyScore * 100).toFixed(1)}%) indicates limited innovation`, 'Novelty', 'medium', section, page);
+            }
+            
+            // Note: Only showing Financial Compliance Violations and Novelty red flags
+            // Other nodes (Technical, Commercialization, Team, Potential Impact, Compliance) are excluded
+            
+            // Remove duplicates
+            const uniqueFlags = [];
+            const seen = new Set();
+            redFlags.forEach(flag => {
+                const key = flag.message.toLowerCase().trim();
+                if (key && !seen.has(key)) {
+                    seen.add(key);
+                    uniqueFlags.push(flag);
+                }
+            });
+            
+            return uniqueFlags;
+        }
+        
+        // Helper function to find section for a flag
+        function findSectionForFlag(flagText, parserOutput, sectionIds) {
+            if (!parserOutput || !parserOutput.parser_output || !parserOutput.parser_output.sections) {
+                return null;
+            }
+            
+            const sections = parserOutput.parser_output.sections;
+            const lowerFlag = flagText.toLowerCase();
+            
+            // Try to match section IDs
+            for (const sectionId of sectionIds || []) {
+                const section = sections.find(s => s.section_id === sectionId || s.section_id === sectionId.toString());
+                if (section && section.text && section.text.toLowerCase().includes(lowerFlag.substring(0, 20))) {
+                    return section.section_id;
+                }
+            }
+            
+            // Try to find by text content
+            for (const section of sections) {
+                if (section.text && section.text.toLowerCase().includes(lowerFlag.substring(0, 30))) {
+                    return section.section_id;
+                }
+            }
+            
+            return null;
+        }
+        
+        // Helper function to find page for a flag
+        function findPageForFlag(flagText, parserOutput, sectionIds) {
+            if (!parserOutput || !parserOutput.parser_output || !parserOutput.parser_output.sections) {
+                return null;
+            }
+            
+            const sections = parserOutput.parser_output.sections;
+            const lowerFlag = flagText.toLowerCase();
+            
+            // Try to match section IDs
+            for (const sectionId of sectionIds || []) {
+                const section = sections.find(s => s.section_id === sectionId || s.section_id === sectionId.toString());
+                if (section && section.text && section.text.toLowerCase().includes(lowerFlag.substring(0, 20))) {
+                    return section.start_page || section.page || null;
+                }
+            }
+            
+            // Try to find by text content
+            for (const section of sections) {
+                if (section.text && section.text.toLowerCase().includes(lowerFlag.substring(0, 30))) {
+                    return section.start_page || section.page || null;
+                }
+            }
+            
+            return null;
+        }
+        
+        // Helper function to find page for a section
+        function findPageForSection(sectionId, parserOutput) {
+            if (!sectionId || !parserOutput || !parserOutput.parser_output || !parserOutput.parser_output.sections) {
+                return null;
+            }
+            
+            const sections = parserOutput.parser_output.sections;
+            const section = sections.find(s => 
+                s.section_id === sectionId || 
+                s.section_id === sectionId.toString() ||
+                (Array.isArray(sectionId) && sectionId.includes(s.section_id))
+            );
+            
+            return section ? (section.start_page || section.page || null) : null;
+        }
+        
+        // Function to display final evaluation score in summary
+        function displayFinalScore(data) {
+            const finalScoreDiv = document.getElementById('summaryFinalScore');
+            if (!finalScoreDiv) return;
+            
+            const finalScore = ((data.final_score || 0) * 100).toFixed(1);
+            const recommendation = data.recommendation || 'N/A';
+            
+            finalScoreDiv.innerHTML = `
+                <div class="final-score-section">
+                    <h2>Final Evaluation Score</h2>
+                    <div class="final-score-display">${finalScore}%</div>
+                    <div class="final-score-recommendation">Recommendation: ${recommendation.toUpperCase()}</div>
+                </div>
+            `;
+        }
+        
+        // Function to display proposal summary in summary
+        function displayProposalSummary(summary) {
+            const summaryDiv = document.getElementById('summaryProposalSummary');
+            if (!summaryDiv) return;
+            
+            summaryDiv.innerHTML = `
+                <div class="summary-section">
+                    <h2>Proposal Summary</h2>
+                    <div class="summary-text">${summary}</div>
+                </div>
+            `;
+        }
+        
+        // Function to display red flags in summary
+        function displayRedFlags(redFlags) {
+            const redFlagsDiv = document.getElementById('summaryRedFlags');
+            if (!redFlagsDiv) return;
+            
+            if (!redFlags || redFlags.length === 0) {
+                redFlagsDiv.innerHTML = `
+                    <div class="red-flags-section">
+                        <h3>Red Flags & Issues</h3>
+                        <div class="no-red-flags">✓ No red flags identified</div>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <div class="red-flags-section" id="redFlagsContainer">
+                    <div class="red-flags-content">
+                        <h3>
+                            <span>
+                                Red Flags & Issues (${redFlags.length})
+                            </span>
+                            <button class="pdf-viewer-toggle-btn" id="redFlagsPdfToggle" onclick="toggleRedFlagsPdf()">
+                                <span id="redFlagsPdfToggleText">View PDF</span>
+                            </button>
+                        </h3>
+            `;
+            
+            redFlags.forEach((flag, index) => {
+                // Ensure section and page are always present (should be set by addFlag, but double-check)
+                // Handle null, undefined, empty string, and other falsy values
+                let section = flag.section;
+                if (!section || section === '' || section === null || section === undefined) {
+                    section = '9'; // Default fallback
+                }
+                // Convert to string to ensure it's not a number or other type
+                section = String(section);
+                
+                let page = flag.page;
+                if (!page || page === null || page === undefined) {
+                    page = 1; // Default fallback
+                }
+                page = parseInt(page, 10) || 1; // Ensure it's a valid number
+                
+                const locationText = `Section ${section}, Page ${page}`;
+                const locationLink = `<a href="#" onclick="navigateToRedFlagsPdfPage(parseInt(${page}, 10)); return false;" style="cursor: pointer;">${locationText}</a>`;
+                
+                html += `
+                    <div class="red-flag-item">
+                        <div class="red-flag-message">${flag.category ? `<strong>[${flag.category}]</strong> ` : ''}${flag.message}</div>
+                        <div class="red-flag-location">
+                            ${locationLink}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                    </div>
+                    <div class="red-flags-pdf-viewer" id="redFlagsPdfViewer">
+                        <div class="red-flags-pdf-viewer-header">
+                            <h4>PDF Document</h4>
+                            <button onclick="toggleRedFlagsPdf()">✕ Close</button>
+                        </div>
+                        <iframe id="redFlagsPdfIframe" class="red-flags-pdf-iframe" style="display: none;"></iframe>
+                        <div id="redFlagsPdfLoading" style="text-align: center; padding: 40px;">
+                            <p>Loading PDF...</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            redFlagsDiv.innerHTML = html;
+        }
+        
+        // Function to toggle PDF viewer in red flags section
+        async function toggleRedFlagsPdf() {
+            const container = document.getElementById('redFlagsContainer');
+            const pdfViewer = document.getElementById('redFlagsPdfViewer');
+            const toggleBtn = document.getElementById('redFlagsPdfToggle');
+            const toggleText = document.getElementById('redFlagsPdfToggleText');
+            const iframe = document.getElementById('redFlagsPdfIframe');
+            const loading = document.getElementById('redFlagsPdfLoading');
+            
+            if (!container || !pdfViewer || !toggleBtn) return;
+            
+            const isActive = pdfViewer.classList.contains('active');
+            
+            if (isActive) {
+                // Hide PDF viewer
+                pdfViewer.classList.remove('active');
+                container.classList.remove('with-pdf');
+                toggleBtn.classList.remove('active');
+                toggleText.textContent = 'View PDF';
+            } else {
+                // Show PDF viewer
+                container.classList.add('with-pdf');
+                pdfViewer.classList.add('active');
+                toggleBtn.classList.add('active');
+                toggleText.textContent = 'Hide PDF';
+                
+                // Load PDF if not already loaded
+                if (!pdfBlobUrl && currentDocId) {
+                    loading.style.display = 'block';
+                    iframe.style.display = 'none';
+                    try {
+                        pdfServerUrl = getPdfUrl(currentDocId);
+                        const response = await fetch(pdfServerUrl, {
+                            method: 'GET',
+                            headers: {
+                                'Authorization': window.AUTH_TOKEN || 'Bearer test-token'
+                            }
+                        });
+                        
+                        if (!response.ok) {
+                            throw new Error(`Failed to load PDF: ${response.status} ${response.statusText}`);
+                        }
+                        
+                        const blob = await response.blob();
+                        pdfBlobUrl = URL.createObjectURL(blob);
+                        
+                        // Wait for iframe to be ready
+                        iframe.onload = function() {
+                            loading.style.display = 'none';
+                            iframe.style.display = 'block';
+                        };
+                        
+                        iframe.src = pdfBlobUrl;
+                    } catch (error) {
+                        console.error('Error loading PDF:', error);
+                        loading.innerHTML = `<p style="color: #dc3545;">Error loading PDF: ${error.message}</p>`;
+                    }
+                } else if (pdfBlobUrl) {
+                    iframe.src = pdfBlobUrl;
+                    iframe.style.display = 'block';
+                    loading.style.display = 'none';
+                }
+            }
+        }
+        
+        // Store the blob URL and server URL for reuse
+        let pdfBlobUrl = null;
+        let pdfServerUrl = null;
+        
+        // Function to navigate to PDF page in red flags viewer
+        async function navigateToRedFlagsPdfPage(pageNumber) {
+            // Ensure pageNumber is a valid number
+            pageNumber = parseInt(pageNumber, 10);
+            if (isNaN(pageNumber) || pageNumber < 1) {
+                console.error('Invalid page number:', pageNumber);
+                return;
+            }
+            
+            const iframe = document.getElementById('redFlagsPdfIframe');
+            const pdfViewer = document.getElementById('redFlagsPdfViewer');
+            const container = document.getElementById('redFlagsContainer');
+            
+            if (!iframe) {
+                console.error('PDF iframe not found');
+                return;
+            }
+            
+            // Ensure PDF viewer is visible
+            if (pdfViewer && !pdfViewer.classList.contains('active')) {
+                await toggleRedFlagsPdf();
+                // Wait for viewer to open
+                await new Promise(resolve => setTimeout(resolve, 500));
+            }
+            
+            // If PDF not loaded, load it first
+            if (!pdfBlobUrl && currentDocId) {
+                try {
+                    pdfServerUrl = getPdfUrl(currentDocId);
+                    const response = await fetch(pdfServerUrl, {
+                        method: 'GET',
+                        headers: {
+                            'Authorization': window.AUTH_TOKEN || 'Bearer test-token'
+                        }
+                    });
+                    
+                    if (!response.ok) {
+                        throw new Error(`Failed to load PDF: ${response.status} ${response.statusText}`);
+                    }
+                    
+                    const blob = await response.blob();
+                    pdfBlobUrl = URL.createObjectURL(blob);
+                    
+                    // Wait for iframe to load
+                    await new Promise((resolve) => {
+                        const timeout = setTimeout(resolve, 3000);
+                        iframe.onload = function() {
+                            clearTimeout(timeout);
+                            resolve();
+                        };
+                        iframe.src = pdfBlobUrl;
+                    });
+                    
+                    // Additional wait for PDF to render
+                    await new Promise(resolve => setTimeout(resolve, 1500));
+                } catch (error) {
+                    console.error('Error loading PDF:', error);
+                    return;
+                }
+            }
+            
+            // Navigate to page using multiple methods
+            try {
+                // Method 1: Try using server URL with page anchor (most reliable)
+                // This works better than blob URLs in many browsers
+                if (pdfServerUrl) {
+                    const urlWithPage = pdfServerUrl + `#page=${pageNumber}`;
+                    // Create a temporary iframe to test if server URL works
+                    // But we need auth, so we'll use blob URL with a workaround
+                }
+                
+                // Method 2: For blob URLs, reload iframe with page anchor
+                // Force a complete reload by updating src
+                if (pdfBlobUrl) {
+                    const urlWithPage = pdfBlobUrl + `#page=${pageNumber}`;
+                    
+                    // If current src doesn't have the page anchor, update it
+                    const currentSrc = iframe.src.split('#')[0];
+                    if (currentSrc !== pdfBlobUrl || !iframe.src.includes(`#page=${pageNumber}`)) {
+                        // Force reload by clearing and setting src
+                        iframe.src = '';
+                        // Small delay to ensure iframe is cleared
+                        await new Promise(resolve => setTimeout(resolve, 100));
+                        iframe.src = urlWithPage;
+                        
+                        // Wait for iframe to load
+                        await new Promise((resolve) => {
+                            const timeout = setTimeout(resolve, 3000);
+                            const onLoad = function() {
+                                clearTimeout(timeout);
+                                iframe.removeEventListener('load', onLoad);
+                                resolve();
+                            };
+                            iframe.addEventListener('load', onLoad);
+                        });
+                        
+                        // Try PDF.js API after iframe loads
+                        setTimeout(() => {
+                            try {
+                                const viewerWindow = iframe.contentWindow;
+                                if (viewerWindow) {
+                                    if (viewerWindow.PDFViewerApplication) {
+                                        viewerWindow.PDFViewerApplication.page = pageNumber;
+                                        console.log('Navigated using PDFViewerApplication');
+                                    } else if (viewerWindow.PDFViewer && typeof viewerWindow.PDFViewer.page !== 'undefined') {
+                                        viewerWindow.PDFViewer.page = pageNumber;
+                                        console.log('Navigated using PDFViewer');
+                                    }
+                                }
+                            } catch (e) {
+                                console.log('Cannot access iframe content (cross-origin)');
+                            }
+                        }, 500);
+                    }
+                }
+                
+            } catch (error) {
+                console.error('Error navigating to page:', error);
+            }
+        }
+        
+        // Make functions globally available
+        window.toggleRedFlagsPdf = toggleRedFlagsPdf;
+        window.navigateToRedFlagsPdfPage = navigateToRedFlagsPdfPage;
+        
+        // Function to navigate to PDF page (redirects to red flags PDF viewer)
+        function navigateToPdfPage(pageNumber) {
+            // Navigate in red flags PDF viewer
+            navigateToRedFlagsPdfPage(pageNumber);
+        }
+        
+        // Make navigateToPdfPage globally available
+        window.navigateToPdfPage = navigateToPdfPage;
+        
+        // Function to build side navigator
+        function buildSideNavigator(data) {
+            const navigatorList = document.getElementById('nodeNavigatorList');
+            if (!navigatorList) return;
+            
+            const moduleScores = data.module_scores || {};
+            
+            // Helper to get node data
+            function getNodeData(nodeName) {
+                const node = moduleScores[nodeName] || data[`${nodeName}_result`] || {};
+                if (node.details && Object.keys(node.details).length > 4) {
+                    return { ...node, ...node.details };
+                }
+                return node;
+            }
+            
+            // Helper to get score
+            function getNodeScore(nodeName, nodeData) {
+                switch(nodeName) {
+                    case 'technical':
+                        return nodeData.score || nodeData.feasibility_score || 0;
+                    case 'potential_impact':
+                        return nodeData.score || nodeData.impact_score || 0;
+                    case 'novelty':
+                        return nodeData.score || nodeData.novelty_score || 0;
+                    case 'commercialization':
+                        return nodeData.score || nodeData.commercialization_score || 0;
+                    case 'team':
+                        return nodeData.score || nodeData.team_score || 0;
+                    case 'financial':
+                        return nodeData.score || nodeData.financial_score || 0;
+                    default:
+                        return 0;
+                }
+            }
+            
+            // Node definitions - Summary first, then Stats, then Novelty, then Financial, then others
+            const nodes = [
+                { name: 'summary', label: 'Summary', weight: '' },
+                { name: 'stats', label: 'Stats', weight: '' },
+                { name: 'novelty', label: 'Novelty', weight: '15%' }
+            ];
+            
+            // Add financial if available (after Novelty)
+            if (moduleScores.financial || data.financial_result) {
+                nodes.push({ name: 'financial', label: 'Financial', weight: '' });
+            }
+            
+            // Add other nodes
+            nodes.push(
+                { name: 'technical', label: 'Technical Feasibility', weight: '15%' },
+                { name: 'potential_impact', label: 'Potential Impact', weight: '15%' },
+                { name: 'commercialization', label: 'Commercialization', weight: '40%' },
+                { name: 'team', label: 'Team', weight: '15%' }
+            );
+            
+            let html = '';
+            nodes.forEach(node => {
+                if (node.name === 'summary' || node.name === 'stats') {
+                    // Summary and Stats nodes - no score
+                    html += `
+                        <a href="#" class="nav-node-item" data-node="${node.name}" onclick="navigateToNode('${node.name}'); return false;">
+                            <div class="nav-node-name">${node.label}</div>
+                        </a>
+                    `;
+                } else {
+                    const nodeData = getNodeData(node.name);
+                    const score = getNodeScore(node.name, nodeData);
+                    const scoreClass = window.getScoreClass ? window.getScoreClass(score) : 'low';
+                    const formattedScore = window.formatScore ? window.formatScore(score) : ((score * 100).toFixed(1) + '%');
+                    
+                    html += `
+                        <a href="#" class="nav-node-item" data-node="${node.name}" onclick="navigateToNode('${node.name}'); return false;">
+                            <div class="nav-node-name">${node.label}</div>
+                            <div class="nav-node-score ${scoreClass}">${formattedScore}</div>
+                        </a>
+                    `;
+                }
+            });
+            
+            navigatorList.innerHTML = html;
+            
+            // Add click handlers
+            navigatorList.querySelectorAll('.nav-node-item').forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const nodeName = this.getAttribute('data-node');
+                    navigateToNode(nodeName);
+                });
+            });
+        }
+        
+        // Function to build stats content
+        function buildStatsContent(data) {
+            const moduleScores = data.module_scores || {};
+            
+            // Helper to get node data
+            function getNodeData(nodeName) {
+                const node = moduleScores[nodeName] || data[`${nodeName}_result`] || {};
+                if (node.details && Object.keys(node.details).length > 4) {
+                    return { ...node, ...node.details };
+                }
+                return node;
+            }
+            
+            // Helper to get score
+            function getNodeScore(nodeName, nodeData) {
+                switch(nodeName) {
+                    case 'technical':
+                        return nodeData.score || nodeData.feasibility_score || 0;
+                    case 'potential_impact':
+                        return nodeData.score || nodeData.impact_score || 0;
+                    case 'novelty':
+                        return nodeData.score || nodeData.novelty_score || 0;
+                    case 'commercialization':
+                        return nodeData.score || nodeData.commercialization_score || 0;
+                    case 'team':
+                        return nodeData.score || nodeData.team_score || 0;
+                    case 'financial':
+                        return nodeData.score || nodeData.financial_score || 0;
+                    default:
+                        return 0;
+                }
+            }
+            
+            // Helper to get confidence score
+            function getNodeConfidence(nodeName, nodeData) {
+                // Check various possible locations for confidence
+                if (nodeData.confidence !== undefined && nodeData.confidence !== null) {
+                    return nodeData.confidence;
+                }
+                if (nodeData.details && nodeData.details.confidence !== undefined) {
+                    return nodeData.details.confidence;
+                }
+                if (nodeData.decision_data && nodeData.decision_data.llm_analysis && nodeData.decision_data.llm_analysis.confidence !== undefined) {
+                    return nodeData.decision_data.llm_analysis.confidence;
+                }
+                return null;
+            }
+            
+            // Helper to get node weight
+            function getNodeWeight(nodeName) {
+                const weights = {
+                    'novelty': 0.15,
+                    'technical': 0.15,
+                    'potential_impact': 0.15,
+                    'commercialization': 0.40,
+                    'team': 0.15,
+                    'financial': 0.0  // Financial is not in the main weights
+                };
+                return weights[nodeName] || 0;
+            }
+            
+            // Get all node scores
+            const novelty = getNodeData('novelty');
+            const financial = getNodeData('financial');
+            const technical = getNodeData('technical');
+            const potential_impact = getNodeData('potential_impact');
+            const commercialization = getNodeData('commercialization');
+            const team = getNodeData('team');
+            
+            const noveltyScore = getNodeScore('novelty', novelty);
+            const financialScore = getNodeScore('financial', financial);
+            const technicalScore = getNodeScore('technical', technical);
+            const impactScore = getNodeScore('potential_impact', potential_impact);
+            const commercializationScore = getNodeScore('commercialization', commercialization);
+            const teamScore = getNodeScore('team', team);
+            
+            const finalScore = ((data.final_score || 0) * 100).toFixed(1);
+            const recommendation = data.recommendation || 'N/A';
+            
+            // Build bar chart HTML
+            function buildBarChart(nodes) {
+                let html = '<div class="bar-chart">';
+                nodes.forEach(node => {
+                    if (node.score !== null && node.score !== undefined) {
+                        const percentage = (node.score * 100).toFixed(1);
+                        const width = node.score * 100;
+                        const scoreClass = window.getScoreClass ? window.getScoreClass(node.score) : 'low';
+                        html += `
+                            <div class="bar-item">
+                                <div class="bar-label">${node.label}</div>
+                                <div class="bar-container">
+                                    <div class="bar-fill ${scoreClass}" style="width: ${width}%">${percentage}%</div>
+                                </div>
+                                <div class="bar-value">${percentage}%</div>
+                            </div>
+                        `;
+                    }
+                });
+                html += '</div>';
+                return html;
+            }
+            
+            // Build radar chart HTML
+            function buildRadarChart(nodes) {
+                if (!nodes || nodes.length === 0) return '';
+                
+                // Filter nodes to only those with confidence scores
+                const nodesWithConfidence = nodes.filter(n => n.confidence !== null && n.confidence !== undefined);
+                if (nodesWithConfidence.length === 0) {
+                    return '<div class="radar-chart-container"><p style="text-align: center; color: #666; padding: 40px;">No confidence data available</p></div>';
+                }
+                
+                const centerX = 175;
+                const centerY = 175;
+                const radius = 140;
+                const numNodes = nodesWithConfidence.length;
+                const angleStep = (2 * Math.PI) / numNodes;
+                
+                // Build grid circles (concentric circles at 25%, 50%, 75%, 100%)
+                let gridCircles = '';
+                for (let i = 1; i <= 4; i++) {
+                    const r = (radius * i) / 4;
+                    gridCircles += `<circle cx="${centerX}" cy="${centerY}" r="${r}" class="radar-grid"/>`;
+                }
+                
+                // Build axes (lines from center to each node)
+                let axes = '';
+                let labels = '';
+                let confidenceAreaPath = '';
+                let confidencePoints = '';
+                let confidenceLabels = '';
+                let weightAreaPath = '';
+                let weightPoints = '';
+                let weightLabels = '';
+                let hasWeights = false;
+                
+                nodesWithConfidence.forEach((node, index) => {
+                    const angle = index * angleStep - Math.PI / 2; // Start from top
+                    const endX = centerX + radius * Math.cos(angle);
+                    const endY = centerY + radius * Math.sin(angle);
+                    
+                    // Axis line
+                    axes += `<line x1="${centerX}" y1="${centerY}" x2="${endX}" y2="${endY}" class="radar-axis"/>`;
+                    
+                    // Label position (slightly outside the circle)
+                    const labelX = centerX + (radius + 30) * Math.cos(angle);
+                    const labelY = centerY + (radius + 30) * Math.sin(angle);
+                    labels += `<text x="${labelX}" y="${labelY}" class="radar-label">${node.label}</text>`;
+                    
+                    // Data point (confidence determines distance from center)
+                    const confidenceRadius = radius * node.confidence;
+                    const pointX = centerX + confidenceRadius * Math.cos(angle);
+                    const pointY = centerY + confidenceRadius * Math.sin(angle);
+                    
+                    // Add to area path
+                    if (confidenceAreaPath === '') {
+                        confidenceAreaPath = `M ${pointX} ${pointY}`;
+                    } else {
+                        confidenceAreaPath += ` L ${pointX} ${pointY}`;
+                    }
+                    
+                    // Point
+                    confidencePoints += `<circle cx="${pointX}" cy="${pointY}" class="radar-confidence-point"/>`;
+                    
+                    // Confidence label (between point and edge)
+                    const confX = centerX + (confidenceRadius + 12) * Math.cos(angle);
+                    const confY = centerY + (confidenceRadius + 12) * Math.sin(angle);
+                    const confPercentage = (node.confidence * 100).toFixed(0);
+                    confidenceLabels += `<text x="${confX}" y="${confY}" class="radar-confidence-label">${confPercentage}%</text>`;
+                    
+                    // Weight visualization (if weight exists and is > 0)
+                    if (node.weight !== null && node.weight !== undefined && node.weight > 0) {
+                        hasWeights = true;
+                        const weightRadius = radius * node.weight;
+                        const weightX = centerX + weightRadius * Math.cos(angle);
+                        const weightY = centerY + weightRadius * Math.sin(angle);
+                        
+                        // Add to weight area path
+                        if (weightAreaPath === '') {
+                            weightAreaPath = `M ${weightX} ${weightY}`;
+                        } else {
+                            weightAreaPath += ` L ${weightX} ${weightY}`;
+                        }
+                        
+                        // Weight point
+                        weightPoints += `<circle cx="${weightX}" cy="${weightY}" class="radar-weight-point"/>`;
+                        
+                        // Weight label (slightly offset from confidence label)
+                        const weightLabelX = centerX + (weightRadius + 12) * Math.cos(angle);
+                        const weightLabelY = centerY + (weightRadius + 12) * Math.sin(angle);
+                        const weightPercentage = (node.weight * 100).toFixed(0);
+                        weightLabels += `<text x="${weightLabelX}" y="${weightLabelY}" class="radar-weight-label">W:${weightPercentage}%</text>`;
+                    }
+                });
+                
+                // Close the area paths
+                if (confidenceAreaPath) {
+                    confidenceAreaPath += ' Z';
+                }
+                if (weightAreaPath) {
+                    weightAreaPath += ' Z';
+                }
+                
+                if (!confidenceAreaPath) {
+                    return '<div class="radar-chart-container"><p style="text-align: center; color: #666; padding: 40px;">No confidence data available</p></div>';
+                }
+                
+                let html = `
+                    <div class="radar-chart-container">
+                        <div class="radar-chart">
+                            <svg class="radar-chart-svg" viewBox="0 0 350 350">
+                                ${gridCircles}
+                                ${axes}
+                                ${hasWeights ? `<path d="${weightAreaPath}" class="radar-weight-area"/>` : ''}
+                                <path d="${confidenceAreaPath}" class="radar-confidence-area"/>
+                                ${hasWeights ? weightPoints : ''}
+                                ${confidencePoints}
+                                ${labels}
+                                ${hasWeights ? weightLabels : ''}
+                                ${confidenceLabels}
+                            </svg>
+                        </div>
+                        <div style="margin-top: 15px; text-align: center; font-size: 0.85em; color: #666;">
+                            <div style="display: inline-flex; align-items: center; gap: 15px; flex-wrap: wrap; justify-content: center;">
+                                <div style="display: flex; align-items: center; gap: 5px;">
+                                    <div style="width: 12px; height: 12px; background: #764ba2; border-radius: 2px;"></div>
+                                    <span>Confidence Score</span>
+                                </div>
+                                ${hasWeights ? `
+                                <div style="display: flex; align-items: center; gap: 5px;">
+                                    <div style="width: 12px; height: 12px; background: #ffa500; border-radius: 2px;"></div>
+                                    <span>Weight</span>
+                                </div>
+                                ` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                return html;
+            }
+            
+            // Build comparative table
+            function buildComparativeTable() {
+                const nodes = [
+                    { name: 'Novelty', score: noveltyScore, weight: '15%', subscores: novelty.subscores || {} },
+                    { name: 'Financial', score: financialScore, weight: '', subscores: {} },
+                    { name: 'Technical', score: technicalScore, weight: '15%', subscores: technical.subscores || {} },
+                    { name: 'Potential Impact', score: impactScore, weight: '15%', subscores: potential_impact.subscores || {} },
+                    { name: 'Commercialization', score: commercializationScore, weight: '40%', subscores: commercialization.subscores || {} },
+                    { name: 'Team', score: teamScore, weight: '15%', subscores: {} }
+                ];
+                
+                let html = '<table class="comparative-table"><thead><tr><th>Node</th><th>Score</th><th>Weight</th><th>Status</th></tr></thead><tbody>';
+                nodes.forEach(node => {
+                    if (node.score !== null && node.score !== undefined) {
+                        const percentage = (node.score * 100).toFixed(1);
+                        const scoreClass = window.getScoreClass ? window.getScoreClass(node.score) : 'low';
+                        html += `
+                            <tr>
+                                <td><strong>${node.name}</strong></td>
+                                <td>${percentage}%</td>
+                                <td>${node.weight || '-'}</td>
+                                <td><span class="score-badge ${scoreClass}">${scoreClass.toUpperCase()}</span></td>
+                            </tr>
+                        `;
+                    }
+                });
+                html += '</tbody></table>';
+                return html;
+            }
+            
+            // Build subscores breakdown
+            function buildSubscoresBreakdown() {
+                let html = '<div class="stats-container">';
+                
+                // Technical subscores
+                if (technical.subscores && Object.keys(technical.subscores).length > 0) {
+                    html += '<div class="stat-card"><h3>Technical Subscores</h3>';
+                    Object.entries(technical.subscores).forEach(([key, value]) => {
+                        if (value !== null && value !== undefined) {
+                            const percentage = (value * 100).toFixed(1);
+                            const scoreClass = window.getScoreClass ? window.getScoreClass(value) : 'low';
+                            html += `
+                                <div class="bar-item">
+                                    <div class="bar-label">${key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</div>
+                                    <div class="bar-container">
+                                        <div class="bar-fill ${scoreClass}" style="width: ${value * 100}%">${percentage}%</div>
+                                    </div>
+                                    <div class="bar-value">${percentage}%</div>
+                                </div>
+                            `;
+                        }
+                    });
+                    html += '</div>';
+                }
+                
+                // Impact subscores
+                if (potential_impact.subscores && Object.keys(potential_impact.subscores).length > 0) {
+                    html += '<div class="stat-card"><h3>Impact Subscores</h3>';
+                    Object.entries(potential_impact.subscores).forEach(([key, value]) => {
+                        if (value !== null && value !== undefined) {
+                            const percentage = (value * 100).toFixed(1);
+                            const scoreClass = window.getScoreClass ? window.getScoreClass(value) : 'low';
+                            html += `
+                                <div class="bar-item">
+                                    <div class="bar-label">${key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</div>
+                                    <div class="bar-container">
+                                        <div class="bar-fill ${scoreClass}" style="width: ${value * 100}%">${percentage}%</div>
+                                    </div>
+                                    <div class="bar-value">${percentage}%</div>
+                                </div>
+                            `;
+                        }
+                    });
+                    html += '</div>';
+                }
+                
+                // Commercialization subscores
+                if (commercialization.subscores && Object.keys(commercialization.subscores).length > 0) {
+                    html += '<div class="stat-card"><h3>Commercialization Subscores</h3>';
+                    Object.entries(commercialization.subscores).forEach(([key, value]) => {
+                        if (value !== null && value !== undefined) {
+                            const percentage = (value * 100).toFixed(1);
+                            const scoreClass = window.getScoreClass ? window.getScoreClass(value) : 'low';
+                            html += `
+                                <div class="bar-item">
+                                    <div class="bar-label">${key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase())}</div>
+                                    <div class="bar-container">
+                                        <div class="bar-fill ${scoreClass}" style="width: ${value * 100}%">${percentage}%</div>
+                                    </div>
+                                    <div class="bar-value">${percentage}%</div>
+                                </div>
+                            `;
+                        }
+                    });
+                    html += '</div>';
+                }
+                
+                html += '</div>';
+                return html;
+            }
+            
+            // Build financial comparative table
+            function buildFinancialComparativeTable() {
+                if (!financial || !financial.budget_breakdown) return '';
+                
+                const budget = financial.budget_breakdown;
+                const complianceScore = financial.compliance_score || financial.financial_score || 0;
+                const complianceStatus = financial.compliance_status || financial.financial_compatibility || 'N/A';
+                const violationsCount = financial.compliance_checks?.violations_count || financial.rule_violations?.length || 0;
+                const warningsCount = financial.compliance_checks?.warnings_count || 0;
+                
+                let html = '<div class="stat-card"><h3>Financial Overview - Comparative Table</h3>';
+                html += '<table class="comparative-table"><thead><tr><th>Category</th><th>Item</th><th>Amount (₹ Lakhs)</th><th>Status</th></tr></thead><tbody>';
+                
+                // Capital Expenditure Section
+                html += '<tr style="background: #f8f9fa;"><td colspan="4"><strong>Capital Expenditure</strong></td></tr>';
+                if (budget.land_building !== undefined) {
+                    html += `<tr>
+                        <td>Capital</td>
+                        <td>Land & Building</td>
+                        <td>${budget.land_building.toFixed(2)}</td>
+                        <td><span class="score-badge ${budget.land_building === 0 ? 'high' : 'medium'}">${budget.land_building === 0 ? 'N/A' : 'Allocated'}</span></td>
+                    </tr>`;
+                }
+                if (budget.equipment !== undefined) {
+                    html += `<tr>
+                        <td>Capital</td>
+                        <td>Equipment</td>
+                        <td>${budget.equipment.toFixed(2)}</td>
+                        <td><span class="score-badge ${budget.equipment > 0 ? 'high' : 'low'}">${budget.equipment > 0 ? 'Allocated' : 'Missing'}</span></td>
+                    </tr>`;
+                }
+                if (budget.capital_total !== undefined) {
+                    html += `<tr style="font-weight: 600;">
+                        <td>Capital</td>
+                        <td><strong>Total Capital</strong></td>
+                        <td><strong>${budget.capital_total.toFixed(2)}</strong></td>
+                        <td>-</td>
+                    </tr>`;
+                }
+                
+                // Revenue Expenditure Section
+                html += '<tr style="background: #f8f9fa;"><td colspan="4"><strong>Revenue Expenditure</strong></td></tr>';
+                if (budget.salaries !== undefined) {
+                    html += `<tr>
+                        <td>Revenue</td>
+                        <td>Salaries</td>
+                        <td>${budget.salaries.toFixed(2)}</td>
+                        <td><span class="score-badge high">Allocated</span></td>
+                    </tr>`;
+                }
+                if (budget.consumables !== undefined) {
+                    html += `<tr>
+                        <td>Revenue</td>
+                        <td>Consumables</td>
+                        <td>${budget.consumables.toFixed(2)}</td>
+                        <td><span class="score-badge high">Allocated</span></td>
+                    </tr>`;
+                }
+                if (budget.travel !== undefined) {
+                    html += `<tr>
+                        <td>Revenue</td>
+                        <td>Travel</td>
+                        <td>${budget.travel.toFixed(2)}</td>
+                        <td><span class="score-badge ${budget.travel <= 3 ? 'high' : 'medium'}">${budget.travel <= 3 ? 'Within Limit' : 'Review'}</span></td>
+                    </tr>`;
+                }
+                if (budget.workshops !== undefined) {
+                    html += `<tr>
+                        <td>Revenue</td>
+                        <td>Workshops/Seminars</td>
+                        <td>${budget.workshops.toFixed(2)}</td>
+                        <td><span class="score-badge ${budget.workshops <= 0.5 ? 'high' : 'medium'}">${budget.workshops <= 0.5 ? 'Within Limit' : 'Review'}</span></td>
+                    </tr>`;
+                }
+                if (budget.revenue_total !== undefined) {
+                    html += `<tr style="font-weight: 600;">
+                        <td>Revenue</td>
+                        <td><strong>Total Revenue</strong></td>
+                        <td><strong>${budget.revenue_total.toFixed(2)}</strong></td>
+                        <td>-</td>
+                    </tr>`;
+                }
+                
+                // Additional Items Section
+                html += '<tr style="background: #f8f9fa;"><td colspan="4"><strong>Additional Items</strong></td></tr>';
+                if (budget.contingency !== undefined) {
+                    const contingencyPercent = budget.revenue_total > 0 ? (budget.contingency / budget.revenue_total * 100).toFixed(1) : 0;
+                    html += `<tr>
+                        <td>Additional</td>
+                        <td>Contingency</td>
+                        <td>${budget.contingency.toFixed(2)} (${contingencyPercent}%)</td>
+                        <td><span class="score-badge ${contingencyPercent <= 5 ? 'high' : 'medium'}">${contingencyPercent <= 5 ? 'Within Limit' : 'Review'}</span></td>
+                    </tr>`;
+                }
+                if (budget.overheads !== undefined) {
+                    html += `<tr>
+                        <td>Additional</td>
+                        <td>Institutional Overhead</td>
+                        <td>${budget.overheads.toFixed(2)}</td>
+                        <td><span class="score-badge high">Allocated</span></td>
+                    </tr>`;
+                }
+                if (budget.taxes !== undefined) {
+                    html += `<tr>
+                        <td>Additional</td>
+                        <td>Taxes/Duties</td>
+                        <td>${budget.taxes.toFixed(2)}</td>
+                        <td><span class="score-badge high">Allocated</span></td>
+                    </tr>`;
+                }
+                
+                // Summary Section
+                html += '<tr style="background: #f8f9fa;"><td colspan="4"><strong>Summary</strong></td></tr>';
+                if (financial.budget_total !== undefined) {
+                    html += `<tr style="font-weight: 600; background: #e7f3ff;">
+                        <td>Total</td>
+                        <td><strong>Grand Total</strong></td>
+                        <td><strong>${financial.budget_total.toFixed(2)}</strong></td>
+                        <td>-</td>
+                    </tr>`;
+                }
+                html += `<tr>
+                    <td>Compliance</td>
+                    <td>Compliance Score</td>
+                    <td>${(complianceScore * 100).toFixed(1)}%</td>
+                    <td><span class="score-badge ${complianceScore >= 0.7 ? 'high' : complianceScore >= 0.4 ? 'medium' : 'low'}">${complianceStatus}</span></td>
+                </tr>`;
+                html += `<tr>
+                    <td>Compliance</td>
+                    <td>Violations</td>
+                    <td>${violationsCount}</td>
+                    <td><span class="score-badge ${violationsCount === 0 ? 'high' : 'low'}">${violationsCount === 0 ? 'None' : violationsCount + ' Found'}</span></td>
+                </tr>`;
+                html += `<tr>
+                    <td>Compliance</td>
+                    <td>Warnings</td>
+                    <td>${warningsCount}</td>
+                    <td><span class="score-badge ${warningsCount === 0 ? 'high' : 'medium'}">${warningsCount === 0 ? 'None' : warningsCount + ' Found'}</span></td>
+                </tr>`;
+                
+                html += '</tbody></table></div>';
+                return html;
+            }
+            
+            // Build financial breakdown as pie chart
+            function buildFinancialBreakdown() {
+                if (!financial || !financial.budget_breakdown) return '';
+                
+                const budget = financial.budget_breakdown;
+                const total = financial.budget_total || 0;
+                
+                if (total === 0) return '';
+                
+                // Define budget items with colors
+                const budgetItems = [];
+                const colors = [
+                    '#667eea', // Equipment - Purple
+                    '#28a745', // Salaries - Green
+                    '#ffc107', // Consumables - Yellow
+                    '#17a2b8', // Travel - Cyan
+                    '#ff6b6b', // Workshops - Red
+                    '#0066cc', // Contingency - Blue
+                    '#764ba2', // Overheads - Dark Purple
+                    '#ff9800'  // Taxes - Orange
+                ];
+                
+                let colorIndex = 0;
+                let currentPercent = 0;
+                let conicGradient = '';
+                let legendHtml = '';
+                
+                // Helper to add budget item
+                function addBudgetItem(label, value, color) {
+                    if (value !== undefined && value > 0) {
+                        const percent = (value / total) * 100;
+                        const startPercent = currentPercent;
+                        const endPercent = currentPercent + percent;
+                        
+                        budgetItems.push({
+                            label: label,
+                            value: value,
+                            percent: percent,
+                            color: color,
+                            startPercent: startPercent,
+                            endPercent: endPercent
+                        });
+                        
+                        if (conicGradient) conicGradient += ', ';
+                        conicGradient += `${color} ${startPercent}% ${endPercent}%`;
+                        
+                        legendHtml += `
+                            <div class="pie-legend-item">
+                                <div class="pie-legend-color" style="background: ${color};"></div>
+                                <div class="pie-legend-label">${label}</div>
+                                <div class="pie-legend-value">₹${value.toFixed(2)}L</div>
+                                <div class="pie-legend-percent">${percent.toFixed(1)}%</div>
+                            </div>
+                        `;
+                        
+                        currentPercent = endPercent;
+                    }
+                }
+                
+                // Add items in order
+                addBudgetItem('Equipment', budget.equipment, colors[colorIndex++]);
+                addBudgetItem('Salaries', budget.salaries, colors[colorIndex++]);
+                addBudgetItem('Consumables', budget.consumables, colors[colorIndex++]);
+                addBudgetItem('Travel', budget.travel, colors[colorIndex++]);
+                addBudgetItem('Workshops', budget.workshops, colors[colorIndex++]);
+                addBudgetItem('Contingency', budget.contingency, colors[colorIndex++]);
+                addBudgetItem('Overheads', budget.overheads, colors[colorIndex++]);
+                addBudgetItem('Taxes', budget.taxes, colors[colorIndex++]);
+                
+                if (budgetItems.length === 0) return '';
+                
+                let html = '<div class="stat-card"><h3>Budget Breakdown</h3>';
+                html += '<div class="pie-chart-container">';
+                html += '<div class="donut-chart-wrapper">';
+                html += `<div class="pie-chart" style="background: conic-gradient(${conicGradient});"></div>`;
+                html += '<div class="donut-center">';
+                html += '<div class="donut-center-label">Total Budget</div>';
+                html += `<div class="donut-center-value">₹${total.toFixed(0)}</div>`;
+                html += '<div class="donut-center-unit">Lakhs</div>';
+                html += '</div>';
+                html += '</div>';
+                html += '<div class="pie-chart-legend">';
+                html += legendHtml;
+                html += '</div>';
+                html += '</div></div>';
+                
+                return html;
+            }
+            
+            // Build novelty chart with gauge and column chart
+            function buildNoveltyChart() {
+                if (!novelty) return '';
+                
+                const noveltyScore = getNodeScore('novelty', novelty);
+                const confidence = getNodeConfidence('novelty', novelty) || 0;
+                const isNovel = novelty.is_novel !== undefined ? novelty.is_novel : true;
+                const dbMetrics = novelty.database_metrics || {};
+                const maxSimilarity = dbMetrics.max_similarity !== undefined ? dbMetrics.max_similarity : (novelty.max_similarity || 0);
+                const weightedAvgSimilarity = dbMetrics.weighted_avg_similarity !== undefined ? dbMetrics.weighted_avg_similarity : 0;
+                const overallSimilarity = dbMetrics.overall_similarity !== undefined ? dbMetrics.overall_similarity : 0;
+                
+                // Calculate percentages
+                const noveltyPercent = (noveltyScore * 100).toFixed(1);
+                const confidencePercent = (confidence * 100).toFixed(1);
+                const maxSimilarityPercent = (maxSimilarity * 100).toFixed(2);
+                const weightedAvgSimilarityPercent = (weightedAvgSimilarity * 100).toFixed(2);
+                const overallSimilarityPercent = (overallSimilarity * 100).toFixed(2);
+                
+                // Gauge chart angle calculation (360 degrees for full circle, 0-100%)
+                // Clamp to ensure we never exceed 360 degrees
+                const gaugeAngle = Math.min(noveltyScore * 360, 360); // 0 to 360 degrees max
+                const gaugeColor = noveltyScore >= 0.7 ? '#28a745' : noveltyScore >= 0.4 ? '#ffc107' : '#dc3545';
+                
+                let html = '<div class="stat-card novelty-chart-card" style="grid-column: 1 / -1;">';
+                html += '<h3>Novelty Analysis</h3>';
+                html += '<div class="novelty-chart-container">';
+                
+                // Gauge Chart - Full circle gauge (always full circle)
+                html += '<div class="novelty-gauge-container">';
+                html += '<svg class="novelty-gauge-svg" viewBox="0 0 200 200" preserveAspectRatio="xMidYMid meet">';
+                
+                // Center and radius for the gauge (full circle)
+                const centerX = 100;
+                const centerY = 100;
+                const radius = 80;
+                const strokeWidth = 16;
+                
+                // Background circle (full 360 degrees)
+                html += `<circle cx="${centerX}" cy="${centerY}" r="${radius}" fill="none" stroke="#e0e0e0" stroke-width="${strokeWidth}" stroke-linecap="round"/>`;
+                
+                // Value arc - draw from top (270 degrees), clockwise based on score (max 360 degrees)
+                // Start from top (270 degrees = -90 degrees), go clockwise
+                const startAngle = -Math.PI / 2; // Top of circle (270 degrees)
+                const angleInRadians = (gaugeAngle * Math.PI / 180);
+                const endAngle = startAngle + angleInRadians; // Start from top, add the angle clockwise
+                const valueEndX = centerX + radius * Math.cos(endAngle);
+                const valueEndY = centerY + radius * Math.sin(endAngle);
+                // Use large-arc-flag based on whether angle > 180 degrees
+                const largeArc = gaugeAngle > 180 ? 1 : 0;
+                // sweep-flag=1 means clockwise from start
+                const startX = centerX;
+                const startY = centerY - radius; // Top of circle
+                html += `<path d="M ${startX} ${startY} A ${radius} ${radius} 0 ${largeArc} 1 ${valueEndX} ${valueEndY}" fill="none" stroke="${gaugeColor}" stroke-width="${strokeWidth}" stroke-linecap="round"/>`;
+                
+                // Score text in center
+                html += `<text x="${centerX}" y="${centerY - 10}" text-anchor="middle" font-size="28" font-weight="bold" fill="${gaugeColor}">${noveltyPercent}%</text>`;
+                html += `<text x="${centerX}" y="${centerY + 15}" text-anchor="middle" font-size="12" fill="#666">Novelty Score</text>`;
+                html += '</svg>';
+                
+                // Novel status
+                if (isNovel) {
+                    html += '<div class="novelty-status-badge status-positive">Novel</div>';
+                }
+                html += '</div>';
+                
+                // Column Chart for metrics
+                html += '<div class="novelty-column-chart-container">';
+                
+                // Build metrics array based on is_novel
+                const metrics = [];
+                
+                if (isNovel) {
+                    // If novel: show Confidence Score and Max Similarity
+                    metrics.push({
+                        label: 'Confidence Score',
+                        value: confidence,
+                        percent: confidencePercent,
+                        status: confidence >= 0.8 ? 'High' : confidence >= 0.5 ? 'Medium' : 'Low',
+                        statusClass: confidence >= 0.8 ? 'high' : confidence >= 0.5 ? 'medium' : 'low'
+                    });
+                    metrics.push({
+                        label: 'Max Similarity',
+                        value: maxSimilarity,
+                        percent: maxSimilarityPercent,
+                        status: maxSimilarity < 0.3 ? 'Low' : maxSimilarity < 0.7 ? 'Medium' : 'High',
+                        statusClass: maxSimilarity < 0.3 ? 'high' : maxSimilarity < 0.7 ? 'medium' : 'low'
+                    });
+                } else {
+                    // If not novel: show Confidence Score, Max Similarity, Weighted Average Similarity, Overall Similarity
+                    metrics.push({
+                        label: 'Confidence Score',
+                        value: confidence,
+                        percent: confidencePercent,
+                        status: confidence >= 0.8 ? 'High' : confidence >= 0.5 ? 'Medium' : 'Low',
+                        statusClass: confidence >= 0.8 ? 'high' : confidence >= 0.5 ? 'medium' : 'low'
+                    });
+                    metrics.push({
+                        label: 'Max Similarity',
+                        value: maxSimilarity,
+                        percent: maxSimilarityPercent,
+                        status: maxSimilarity < 0.3 ? 'Low' : maxSimilarity < 0.7 ? 'Medium' : 'High',
+                        statusClass: maxSimilarity < 0.3 ? 'high' : maxSimilarity < 0.7 ? 'medium' : 'low'
+                    });
+                    if (weightedAvgSimilarity > 0) {
+                        metrics.push({
+                            label: 'Weighted Average Similarity',
+                            value: weightedAvgSimilarity,
+                            percent: weightedAvgSimilarityPercent,
+                            status: weightedAvgSimilarity < 0.3 ? 'Low' : weightedAvgSimilarity < 0.7 ? 'Medium' : 'High',
+                            statusClass: weightedAvgSimilarity < 0.3 ? 'high' : weightedAvgSimilarity < 0.7 ? 'medium' : 'low'
+                        });
+                    }
+                    if (overallSimilarity > 0) {
+                        metrics.push({
+                            label: 'Overall Similarity',
+                            value: overallSimilarity,
+                            percent: overallSimilarityPercent,
+                            status: overallSimilarity < 0.3 ? 'Low' : overallSimilarity < 0.7 ? 'Medium' : 'High',
+                            statusClass: overallSimilarity < 0.3 ? 'high' : overallSimilarity < 0.7 ? 'medium' : 'low'
+                        });
+                    }
+                }
+                
+                // Build horizontal bar chart
+                html += '<div class="novelty-column-chart">';
+                metrics.forEach(metric => {
+                    const barColor = metric.statusClass === 'high' ? '#28a745' : metric.statusClass === 'medium' ? '#ffc107' : '#dc3545';
+                    const barWidth = metric.value * 100;
+                    html += '<div class="novelty-column-item">';
+                    html += '<div class="novelty-column-label">' + metric.label + '</div>';
+                    html += '<div class="novelty-column-bar-container">';
+                    html += '<div class="novelty-column-bar" style="width: ' + barWidth + '%; background: ' + barColor + ';">';
+                    html += '<span class="novelty-column-value">' + metric.percent + '%</span>';
+                    html += '</div>';
+                    html += '</div>';
+                    html += '</div>';
+                });
+                html += '</div>';
+                html += '</div>';
+                
+                html += '</div></div>';
+                return html;
+            }
+            
+            // Build budget table
+            function buildBudgetTable() {
+                if (!financial || !financial.budget_breakdown) return '';
+                
+                const budget = financial.budget_breakdown;
+                const total = financial.budget_total || 0;
+                
+                if (total === 0) return '';
+                
+                let html = '<div class="stat-card"><h3>Budget Table</h3>';
+                html += '<table class="comparative-table"><thead><tr><th>Category</th><th>Item</th><th>Amount (₹ Lakhs)</th><th>Percentage</th></tr></thead><tbody>';
+                
+                // Capital Expenditure Section
+                html += '<tr style="background: #f8f9fa;"><td colspan="4"><strong>Capital Expenditure</strong></td></tr>';
+                
+                if (budget.land_building !== undefined && budget.land_building > 0) {
+                    const percent = (budget.land_building / total * 100).toFixed(1);
+                    html += `<tr>
+                        <td>Capital</td>
+                        <td>Land & Building</td>
+                        <td>${budget.land_building.toFixed(2)}</td>
+                        <td>${percent}%</td>
+                    </tr>`;
+                }
+                
+                if (budget.equipment !== undefined && budget.equipment > 0) {
+                    const percent = (budget.equipment / total * 100).toFixed(1);
+                    html += `<tr>
+                        <td>Capital</td>
+                        <td>Equipment</td>
+                        <td>${budget.equipment.toFixed(2)}</td>
+                        <td>${percent}%</td>
+                    </tr>`;
+                }
+                
+                if (budget.capital_total !== undefined && budget.capital_total > 0) {
+                    const percent = (budget.capital_total / total * 100).toFixed(1);
+                    html += `<tr style="font-weight: 600;">
+                        <td>Capital</td>
+                        <td><strong>Total Capital Expenditure</strong></td>
+                        <td><strong>${budget.capital_total.toFixed(2)}</strong></td>
+                        <td><strong>${percent}%</strong></td>
+                    </tr>`;
+                }
+                
+                // Revenue Expenditure Section
+                html += '<tr style="background: #f8f9fa;"><td colspan="4"><strong>Revenue Expenditure</strong></td></tr>';
+                
+                if (budget.salaries !== undefined && budget.salaries > 0) {
+                    const percent = (budget.salaries / total * 100).toFixed(1);
+                    html += `<tr>
+                        <td>Revenue</td>
+                        <td>Salaries</td>
+                        <td>${budget.salaries.toFixed(2)}</td>
+                        <td>${percent}%</td>
+                    </tr>`;
+                }
+                
+                if (budget.consumables !== undefined && budget.consumables > 0) {
+                    const percent = (budget.consumables / total * 100).toFixed(1);
+                    html += `<tr>
+                        <td>Revenue</td>
+                        <td>Consumables</td>
+                        <td>${budget.consumables.toFixed(2)}</td>
+                        <td>${percent}%</td>
+                    </tr>`;
+                }
+                
+                if (budget.travel !== undefined && budget.travel > 0) {
+                    const percent = (budget.travel / total * 100).toFixed(1);
+                    html += `<tr>
+                        <td>Revenue</td>
+                        <td>Travel/TA/DA</td>
+                        <td>${budget.travel.toFixed(2)}</td>
+                        <td>${percent}%</td>
+                    </tr>`;
+                }
+                
+                if (budget.workshops !== undefined && budget.workshops > 0) {
+                    const percent = (budget.workshops / total * 100).toFixed(1);
+                    html += `<tr>
+                        <td>Revenue</td>
+                        <td>Workshops/Seminars</td>
+                        <td>${budget.workshops.toFixed(2)}</td>
+                        <td>${percent}%</td>
+                    </tr>`;
+                }
+                
+                if (budget.revenue_total !== undefined && budget.revenue_total > 0) {
+                    const percent = (budget.revenue_total / total * 100).toFixed(1);
+                    html += `<tr style="font-weight: 600;">
+                        <td>Revenue</td>
+                        <td><strong>Total Revenue Expenditure</strong></td>
+                        <td><strong>${budget.revenue_total.toFixed(2)}</strong></td>
+                        <td><strong>${percent}%</strong></td>
+                    </tr>`;
+                }
+                
+                // Additional Items Section
+                html += '<tr style="background: #f8f9fa;"><td colspan="4"><strong>Additional Items</strong></td></tr>';
+                
+                if (budget.contingency !== undefined && budget.contingency > 0) {
+                    const percent = (budget.contingency / total * 100).toFixed(1);
+                    const revenuePercent = budget.revenue_total > 0 ? (budget.contingency / budget.revenue_total * 100).toFixed(1) : '0.0';
+                    html += `<tr>
+                        <td>Additional</td>
+                        <td>Contingency (${revenuePercent}% of revenue)</td>
+                        <td>${budget.contingency.toFixed(2)}</td>
+                        <td>${percent}%</td>
+                    </tr>`;
+                }
+                
+                if (budget.overheads !== undefined && budget.overheads > 0) {
+                    const percent = (budget.overheads / total * 100).toFixed(1);
+                    html += `<tr>
+                        <td>Additional</td>
+                        <td>Institutional Overhead</td>
+                        <td>${budget.overheads.toFixed(2)}</td>
+                        <td>${percent}%</td>
+                    </tr>`;
+                }
+                
+                if (budget.taxes !== undefined && budget.taxes > 0) {
+                    const percent = (budget.taxes / total * 100).toFixed(1);
+                    html += `<tr>
+                        <td>Additional</td>
+                        <td>Taxes/Duties</td>
+                        <td>${budget.taxes.toFixed(2)}</td>
+                        <td>${percent}%</td>
+                    </tr>`;
+                }
+                
+                // Summary Section
+                html += '<tr style="background: #e7f3ff; font-weight: 600;"><td colspan="2"><strong>Grand Total</strong></td>';
+                html += `<td><strong>₹${total.toFixed(2)}</strong></td>`;
+                html += '<td><strong>100.0%</strong></td></tr>';
+                
+                html += '</tbody></table></div>';
+                return html;
+            }
+            
+            // Build risk assessment
+            function buildRiskAssessment() {
+                let html = '<div class="stat-card"><h3>Risk Assessment</h3>';
+                
+                if (technical.risk_assessment) {
+                    const risk = technical.risk_assessment;
+                    html += '<div style="margin-bottom: 15px;"><strong>Technical Risks:</strong></div>';
+                    if (risk.technical_risk_score !== undefined) {
+                        const riskPercent = ((1 - risk.technical_risk_score) * 100).toFixed(1);
+                        html += `<div class="bar-item">
+                            <div class="bar-label">Technical Risk</div>
+                            <div class="bar-container">
+                                <div class="bar-fill ${risk.technical_risk_score < 0.3 ? 'high' : risk.technical_risk_score < 0.6 ? 'medium' : 'low'}" style="width: ${riskPercent}%">${riskPercent}% Safe</div>
+                            </div>
+                        </div>`;
+                    }
+                    if (risk.timeline_risk_score !== undefined) {
+                        const riskPercent = ((1 - risk.timeline_risk_score) * 100).toFixed(1);
+                        html += `<div class="bar-item">
+                            <div class="bar-label">Timeline Risk</div>
+                            <div class="bar-container">
+                                <div class="bar-fill ${risk.timeline_risk_score < 0.3 ? 'high' : risk.timeline_risk_score < 0.6 ? 'medium' : 'low'}" style="width: ${riskPercent}%">${riskPercent}% Safe</div>
+                            </div>
+                        </div>`;
+                    }
+                    if (risk.overall_risk_score !== undefined) {
+                        const riskPercent = ((1 - risk.overall_risk_score) * 100).toFixed(1);
+                        html += `<div class="bar-item">
+                            <div class="bar-label">Overall Risk</div>
+                            <div class="bar-container">
+                                <div class="bar-fill ${risk.overall_risk_score < 0.3 ? 'high' : risk.overall_risk_score < 0.6 ? 'medium' : 'low'}" style="width: ${riskPercent}%">${riskPercent}% Safe</div>
+                            </div>
+                        </div>`;
+                    }
+                }
+                
+                html += '</div>';
+                return html;
+            }
+            
+            // Build overall stats grid with confidence scores and weights
+            const nodesForChart = [
+                { label: 'Novelty', score: noveltyScore, confidence: getNodeConfidence('novelty', novelty), weight: getNodeWeight('novelty') },
+                { label: 'Financial', score: financialScore, confidence: getNodeConfidence('financial', financial), weight: getNodeWeight('financial') },
+                { label: 'Technical', score: technicalScore, confidence: getNodeConfidence('technical', technical), weight: getNodeWeight('technical') },
+                { label: 'Impact', score: impactScore, confidence: getNodeConfidence('potential_impact', potential_impact), weight: getNodeWeight('potential_impact') },
+                { label: 'Commercialization', score: commercializationScore, confidence: getNodeConfidence('commercialization', commercialization), weight: getNodeWeight('commercialization') },
+                { label: 'Team', score: teamScore, confidence: getNodeConfidence('team', team), weight: getNodeWeight('team') }
+            ].filter(n => n.score !== null && n.score !== undefined);
+            
+            return `
+                <div id="node-stats" class="node-content" style="display: none;">
+                    <div class="scores-row">
+                        <div class="stat-card">
+                            <h3>Node Scores Overview</h3>
+                            ${buildBarChart(nodesForChart)}
+                        </div>
+                        
+                        <div class="stat-card">
+                            <h3>Node Interrelationship Radar</h3>
+                            ${buildRadarChart(nodesForChart)}
+                        </div>
+                    </div>
+                    
+                    ${buildNoveltyChart()}
+                    
+                    <div class="scores-row">
+                        ${buildFinancialBreakdown()}
+                        ${buildBudgetTable()}
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Function to navigate to a node
+        function navigateToNode(nodeName) {
+            // Update active state in navigator
+            updateActiveNodeInNavigator(nodeName);
+            
+            // Handle summary node separately
+            if (nodeName === 'summary') {
+                // Hide all node contents
+                document.querySelectorAll('.node-content').forEach(el => {
+                    el.classList.remove('active');
+                    el.style.display = 'none';
+                });
+                
+                // Show summary node
+                const summaryNode = document.getElementById('node-summary');
+                if (summaryNode) {
+                    summaryNode.classList.add('active');
+                    summaryNode.style.display = 'block';
+                }
+                
+                // Hide evaluation results tabs
+                const evaluationResults = document.getElementById('evaluationResults');
+                if (evaluationResults) {
+                    evaluationResults.style.display = 'none';
+                }
+                
+                // Scroll to summary
+                setTimeout(() => {
+                    const nodeElement = document.getElementById('node-summary');
+                    if (nodeElement) {
+                        const elementTop = nodeElement.getBoundingClientRect().top + window.pageYOffset - 20;
+                        window.scrollTo({ top: elementTop, behavior: 'smooth' });
+                    }
+                }, 100);
+            } else if (nodeName === 'stats') {
+                // Hide summary node
+                const summaryNode = document.getElementById('node-summary');
+                if (summaryNode) {
+                    summaryNode.classList.remove('active');
+                    summaryNode.style.display = 'none';
+                }
+                
+                // Hide evaluation results
+                const evaluationResults = document.getElementById('evaluationResults');
+                if (evaluationResults) {
+                    evaluationResults.style.display = 'none';
+                }
+                
+                // Show stats node
+                let statsNode = document.getElementById('node-stats');
+                if (!statsNode) {
+                    // Create stats node if it doesn't exist
+                    const mainContent = document.querySelector('.main-content');
+                    if (mainContent) {
+                        mainContent.insertAdjacentHTML('beforeend', buildStatsContent(evaluationData));
+                        statsNode = document.getElementById('node-stats');
+                    }
+                }
+                
+                if (statsNode) {
+                    statsNode.style.display = 'block';
+                    statsNode.classList.add('active');
+                    
+                    // Scroll to stats
+                    setTimeout(() => {
+                        const elementTop = statsNode.getBoundingClientRect().top + window.pageYOffset - 20;
+                        window.scrollTo({ top: elementTop, behavior: 'smooth' });
+                    }, 100);
+                }
+            } else {
+                // Hide summary node
+                const summaryNode = document.getElementById('node-summary');
+                if (summaryNode) {
+                    summaryNode.classList.remove('active');
+                    summaryNode.style.display = 'none';
+                }
+                
+                // Hide stats node
+                const statsNode = document.getElementById('node-stats');
+                if (statsNode) {
+                    statsNode.classList.remove('active');
+                    statsNode.style.display = 'none';
+                }
+                
+                // Show evaluation results
+                const evaluationResults = document.getElementById('evaluationResults');
+                if (evaluationResults) {
+                    evaluationResults.style.display = 'block';
+                }
+                
+                // Use the existing showNodeTab function if available
+                if (window.showNodeTab && typeof window.showNodeTab === 'function') {
+                    window.showNodeTab(nodeName);
+                } else {
+                    // Fallback: scroll to the node content
+                    const nodeElement = document.getElementById(`node-${nodeName}`);
+                    if (nodeElement) {
+                        nodeElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        // Also activate the tab if it exists
+                        const tab = document.querySelector(`.node-tab[data-node="${nodeName}"]`);
+                        if (tab) {
+                            tab.click();
+                        }
+                    }
+                }
+                
+                // Scroll to node content smoothly
+                setTimeout(() => {
+                    const nodeElement = document.getElementById(`node-${nodeName}`);
+                    if (nodeElement) {
+                        const elementTop = nodeElement.getBoundingClientRect().top + window.pageYOffset - 20;
+                        window.scrollTo({ top: elementTop, behavior: 'smooth' });
+                    }
+                }, 100);
+            }
+            
+            // Close mobile nav if open
+            const sideNav = document.getElementById('sideNavigator');
+            if (sideNav && sideNav.classList.contains('mobile-open')) {
+                toggleMobileNav();
+            }
+        }
+        
+        // Function to toggle mobile navigation
+        function toggleMobileNav() {
+            const sideNav = document.getElementById('sideNavigator');
+            if (sideNav) {
+                sideNav.classList.toggle('mobile-open');
+            }
+        }
+        
+        // Make functions globally available
+        window.navigateToNode = navigateToNode;
+        window.toggleMobileNav = toggleMobileNav;
+        
+        // Update active node in navigator when tab changes
+        function updateActiveNodeInNavigator(nodeName) {
+            document.querySelectorAll('.nav-node-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            const navItem = document.querySelector(`.nav-node-item[data-node="${nodeName}"]`);
+            if (navItem) {
+                navItem.classList.add('active');
+                // Scroll navigator item into view if needed
+                navItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+        
+        // Hook into showNodeTab to update navigator when tabs are clicked
+        // Wait for the function to be available
+        function hookIntoShowNodeTab() {
+            if (window.showNodeTab && typeof window.showNodeTab === 'function') {
+                const originalShowNodeTab = window.showNodeTab;
+                window.showNodeTab = function(nodeName) {
+                    // Hide summary when showing other nodes
+                    if (nodeName !== 'summary') {
+                        const summaryNode = document.getElementById('node-summary');
+                        if (summaryNode) {
+                            summaryNode.style.display = 'none';
+                            summaryNode.classList.remove('active');
+                        }
+                        // Show evaluation results
+                        const evaluationResults = document.getElementById('evaluationResults');
+                        if (evaluationResults) {
+                            evaluationResults.style.display = 'block';
+                        }
+                    }
+                    originalShowNodeTab.call(this, nodeName);
+                    updateActiveNodeInNavigator(nodeName);
+                };
+                return true;
+            }
+            return false;
+        }
+        
+        // Try to hook immediately, and also after a delay
+        hookIntoShowNodeTab();
+        setTimeout(hookIntoShowNodeTab, 500);
+        setTimeout(hookIntoShowNodeTab, 1000);
+        
+        // Also listen for tab clicks directly
+        document.addEventListener('click', function(e) {
+            if (e.target && e.target.classList.contains('node-tab')) {
+                const nodeName = e.target.getAttribute('data-node');
+                if (nodeName) {
+                    // Hide summary when clicking tabs
+                    const summaryNode = document.getElementById('node-summary');
+                    if (summaryNode) {
+                        summaryNode.style.display = 'none';
+                        summaryNode.classList.remove('active');
+                    }
+                    // Hide stats when clicking tabs
+                    const statsNode = document.getElementById('node-stats');
+                    if (statsNode) {
+                        statsNode.style.display = 'none';
+                        statsNode.classList.remove('active');
+                    }
+                    // Show evaluation results
+                    const evaluationResults = document.getElementById('evaluationResults');
+                    if (evaluationResults) {
+                        evaluationResults.style.display = 'block';
+                    }
+                    setTimeout(() => updateActiveNodeInNavigator(nodeName), 50);
+                }
+            }
+        });
+        
+        // Function to optimize layout for A4 printing
+        function optimizeForPrint() {
+            // Show all node contents for printing
+            document.querySelectorAll('.node-content').forEach(node => {
+                node.style.display = 'block';
+            });
+            
+            // Show evaluation results
+            const evaluationResults = document.getElementById('evaluationResults');
+            if (evaluationResults) {
+                evaluationResults.style.display = 'block';
+                // Show all node contents in evaluation results
+                evaluationResults.querySelectorAll('.node-content').forEach(node => {
+                    node.style.display = 'block';
+                });
+            }
+            
+            // Hide side navigator and mobile toggle
+            const sideNav = document.getElementById('sideNavigator');
+            if (sideNav) {
+                sideNav.style.display = 'none';
+            }
+            const mobileToggle = document.getElementById('mobileNavToggle');
+            if (mobileToggle) {
+                mobileToggle.style.display = 'none';
+            }
+            
+            // Hide tabs
+            const tabs = document.querySelector('.node-tabs');
+            if (tabs) {
+                tabs.style.display = 'none';
+            }
+        }
+        
+        // Function to restore layout after printing
+        function restoreAfterPrint() {
+            // Restore side navigator
+            const sideNav = document.getElementById('sideNavigator');
+            if (sideNav) {
+                sideNav.style.display = '';
+            }
+            
+            // Restore mobile toggle
+            const mobileToggle = document.getElementById('mobileNavToggle');
+            if (mobileToggle) {
+                mobileToggle.style.display = '';
+            }
+        }
+        
+        // Function to handle PDF download/print
+        function downloadAsPdf() {
+            optimizeForPrint();
+            
+            // Wait for layout to settle, then print
+            setTimeout(() => {
+                window.print();
+                // Restore layout after print dialog closes
+                setTimeout(() => {
+                    restoreAfterPrint();
+                }, 1000);
+            }, 500);
+        }
+        
+        // Make downloadAsPdf globally available
+        window.downloadAsPdf = downloadAsPdf;
+        
+        // Flag to track if we should auto-print
+        let shouldAutoPrint = false;
+        
+        // Check if URL has #print hash (for external calls from reviewer dashboard)
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.location.hash === '#print') {
+                shouldAutoPrint = true;
+            }
+        });
+        
+        // Function to trigger auto-print after evaluation loads
+        function triggerAutoPrintIfNeeded() {
+            if (shouldAutoPrint) {
+                // Wait a bit more for all content to render
+                setTimeout(() => {
+                    downloadAsPdf();
+                    shouldAutoPrint = false; // Only print once
+                }, 2000);
+            }
+        }
+        
+        // Listen for beforeprint event
+        window.addEventListener('beforeprint', function() {
+            optimizeForPrint();
+        });
+        
+        // Listen for afterprint event
+        window.addEventListener('afterprint', function() {
+            restoreAfterPrint();
+        });
+        
+        async function loadEvaluation() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const docId = urlParams.get('doc_id');
+            currentDocId = docId;
+            
+            if (!docId) {
+                document.getElementById('loadingMessage').style.display = 'none';
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('errorMessage').textContent = 'Error: No document ID provided in URL.';
+                return;
+            }
+            
+            try {
+                // Load parser output in parallel
+                const parserPromise = getParserOutput(docId);
+                
+                // Try to get stored evaluation results from MongoDB
+                let data = null;
+                const getResultsFn = window.getReviewerEvaluationResults || (typeof getReviewerEvaluationResults !== 'undefined' ? getReviewerEvaluationResults : null);
+                
+                if (getResultsFn && typeof getResultsFn === 'function') {
+                    try {
+                        const reviewerResults = await getResultsFn(docId);
+                        
+                        // Transform reviewer_results format to match displayEvaluationResults expected format
+                        if (reviewerResults) {
+                            // If it already has module_scores, use it directly
+                            if (reviewerResults.module_scores) {
+                                data = reviewerResults;
+                            } else {
+                                // Transform from reviewer_results format to expected format
+                                data = {
+                                    final_score: reviewerResults.final_score || 0,
+                                    recommendation: reviewerResults.recommendation || 'N/A',
+                                    module_scores: {
+                                        novelty: reviewerResults.novelty_result || {},
+                                        financial: reviewerResults.financial_result || {},
+                                        technical: reviewerResults.technical_result || {},
+                                        potential_impact: reviewerResults.potential_impact_result || {},
+                                        commercialization: reviewerResults.commercialization_result || {},
+                                        team: reviewerResults.team_result || {},
+                                    },
+                                    // Include raw results for backward compatibility
+                                    novelty_result: reviewerResults.novelty_result,
+                                    financial_result: reviewerResults.financial_result,
+                                    technical_result: reviewerResults.technical_result,
+                                    potential_impact_result: reviewerResults.potential_impact_result,
+                                    commercialization_result: reviewerResults.commercialization_result,
+                                    team_result: reviewerResults.team_result,
+                                    // Include summary and red_flags if available
+                                    summary: reviewerResults.summary,
+                                    red_flags: reviewerResults.red_flags,
+                                };
+                            }
+                        } else {
+                            throw new Error('No stored results found in response');
+                        }
+                    } catch (fetchError) {
+                        console.error('Error fetching stored results:', fetchError);
+                        
+                        // If stored results not found, show error
+                        document.getElementById('loadingMessage').style.display = 'none';
+                        document.getElementById('errorMessage').style.display = 'block';
+                        document.getElementById('errorMessage').textContent = `Error: Could not load evaluation results. ${fetchError.message || 'Evaluation results not found.'}`;
+                        return;
+                    }
+                } else {
+                    throw new Error('getReviewerEvaluationResults function not available');
+                }
+                
+                // Wait for parser output
+                parserOutput = await parserPromise;
+                evaluationData = data;
+                
+                // Build side navigator
+                buildSideNavigator(data);
+                
+                // Display final evaluation score, proposal summary, and red flags in summary
+                displayFinalScore(data);
+                const proposalSummary = extractProposalSummary(data, parserOutput);
+                displayProposalSummary(proposalSummary);
+                const redFlagsList = extractRedFlags(data, parserOutput);
+                displayRedFlags(redFlagsList);
+                
+                // Pre-build stats content (but don't show it yet)
+                const statsContent = buildStatsContent(data);
+                const mainContent = document.querySelector('.main-content');
+                if (mainContent) {
+                    mainContent.insertAdjacentHTML('beforeend', statsContent);
+                }
+                
+                // Display evaluation results
+                const displayFn = window.displayEvaluationResults || (typeof displayEvaluationResults !== 'undefined' ? displayEvaluationResults : null);
+                
+                if (displayFn && typeof displayFn === 'function') {
+                    document.getElementById('loadingMessage').style.display = 'none';
+                    displayFn(data);
+                    // Don't show evaluation results by default - summary is shown first
+                    document.getElementById('evaluationResults').style.display = 'none';
+                    
+                    // Ensure summary node is visible and active
+                    const summaryNode = document.getElementById('node-summary');
+                    if (summaryNode) {
+                        summaryNode.style.display = 'block';
+                        summaryNode.classList.add('active');
+                    }
+                    
+                    // Ensure stats node is hidden initially
+                    const statsNode = document.getElementById('node-stats');
+                    if (statsNode) {
+                        statsNode.style.display = 'none';
+                        statsNode.classList.remove('active');
+                    }
+                    
+                    // Set initial active node in navigator to summary
+                    setTimeout(() => {
+                        updateActiveNodeInNavigator('summary');
+                    }, 200);
+                    
+                    // Hide the loading card now that content is loaded
+                    const loadingCard = document.getElementById('loadingCard');
+                    if (loadingCard) {
+                        loadingCard.style.display = 'none';
+                    }
+                    
+                    // Trigger auto-print if needed (for external calls from reviewer dashboard)
+                    triggerAutoPrintIfNeeded();
+                } else {
+                    throw new Error('displayEvaluationResults function not available');
+                }
+            } catch (error) {
+                document.getElementById('loadingMessage').style.display = 'none';
+                document.getElementById('errorMessage').style.display = 'block';
+                document.getElementById('errorMessage').textContent = `Error loading evaluation: ${error.message}`;
+                console.error('Error loading evaluation:', error);
+                // Keep the loading card visible for errors
+            }
+        }
+        
+        // Load evaluation on page load
+        window.onload = function() {
+            loadEvaluation();
+        };
+    </script>
+</body>
+</html>
+

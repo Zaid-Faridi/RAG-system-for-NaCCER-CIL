@@ -1,0 +1,195 @@
+{
+  "novelty_score": 0.75,
+  "max_similarity": 0.76074016,
+  "similar_doc_ids": [
+    "test-rds1-baseline"
+  ],
+  "similar_docs_details": [
+    {
+      "doc_id": "test-rds1-baseline",
+      "similarity": 0.76074016,
+      "similarity_percent": 76.074016,
+      "file_name": "rds1.pdf",
+      "sections_matched": [
+        "1",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "8.1",
+        "8.2",
+        "8.3"
+      ],
+      "section_comparisons": [
+        {
+          "section_id": "1",
+          "similarity": 0.76074016,
+          "section_text_preview": "Assessment of Coking Coal \u01eauality with Respect to Active Components Present in Coking \nCoal"
+        },
+        {
+          "section_id": "4",
+          "similarity": 0.76074016,
+          "section_text_preview": "Coking coal quality is critical for metallurgical coke production and blast furnace \nperformance. Its behaviour during carbonisation is governed not only by bulk \nproperties (ash, volatile matter, fixed carbon, Ro, CSN, G-index, fluidity) but more \nfundamentally by the active components present in the coal matrix. These include \nreactive macerals (vitrinite, selected inertinite sub-macerals), low-ash fusible organics, \nand specific structural/chemical features that control plasticity, swelling, "
+        },
+        {
+          "section_id": "5",
+          "similarity": 0.76074016,
+          "section_text_preview": "The project aims to identify and characterise active components in Indian and reference \ncoking coals using petrography, thermal analysis and spectroscopic tools such as FTIR, \nRaman and TG\u2013DSC. It will isolate these active components through physical and \nmicro-separation techniques, including density separation, froth flotation, magnetic \nseparation where applicable and petrographic micro-separation, enabling controlled testing. \nAdditionally, the work will quantify vitrinite, inertinite and r"
+        },
+        {
+          "section_id": "6",
+          "similarity": 0.76074016,
+          "section_text_preview": "MoC thrust areas include improvement of production and productivity, value addition, \ncoal beneficiation and innovation / indigenisation. In the steel sector, coking coal \nremains a strategic and often imported resource; its effective scientific utilisation is \ncritical for national self-reliance. \nCurrent coal evaluation protocols in India are largely based on bulk parameters (ash, \nVM, FC, Ro, CSN, G-index, fluidity, dilatation). These do not explicitly quantify the \nactive components that tru"
+        },
+        {
+          "section_id": "7",
+          "similarity": 0.76074016,
+          "section_text_preview": "The Active Component Quality Index (ACQI) will significantly improve the evaluation of \nIndian coking coals by enabling CIL and CMPDI to classify and benchmark coals more \naccurately, going beyond traditional maceral and Ro-based assessments. By establishing a \nstronger correlation between active components and coke quality indices such as CSR and \nCRI, steel plants and washeries will be able to design coal blends that consistently achieve \ntarget coke quality while potentially reducing dependen"
+        },
+        {
+          "section_id": "8",
+          "similarity": 0.76074016,
+          "section_text_preview": "The 36-month work plan includes: (i) sampling and geological documentation of \nIndian and reference coking coals; (ii) laboratory preparation and petrographic / \nmaceral analysis; (iii) physical and micro-separation of active components; (iv) \nintegrated characterisation (FTIR, Raman, TG\u2013DSC, fluidity, dilatation); (v) pilot coke \noven trials and coke microstructure studies; (vi) development of statistical and \nmachine-learning models leading to AC\u01eaI; and (vii) validation using independent \nsamp"
+        },
+        {
+          "section_id": "8.1",
+          "similarity": 0.76074016,
+          "section_text_preview": "Sampling and Preparation\u200b\nCollect approximately 50\u201375 representative coking coal samples from BCCL, CCL, imported \nreference coals and washery products. Prepare samples according to IS:436 and generate \npetrographic blocks and test fractions. \nPhysical and Micro-Separation of Active Components\u200b\nCarry out density separation across multiple density cuts, froth flotation and, where \nnecessary, magnetic separation to enrich reactive fractions. Use petrographic \nmicro-separation or micro-toming to is"
+        },
+        {
+          "section_id": "8.2",
+          "similarity": 0.76074016,
+          "section_text_preview": "The project is structured into twelve Work Packages (WPs) to systematically develop and \nvalidate an Active Component\u2013based Quality Index for Indian coking coals. WP1 covers \nmine- and seam-wise sampling with detailed geological documentation to capture variability \nin rank and maceral composition. WP2 standardises sample preparation and size reduction \nfor petrography and related analyses. WP3 focuses on petrographic and reflectance \nmeasurements, including maceral quantification and Ro determi"
+        },
+        {
+          "section_id": "8.3",
+          "similarity": 0.76074016,
+          "section_text_preview": "Total Project Duration: 36 months"
+        }
+      ]
+    }
+  ],
+  "is_novel": true,
+  "is_duplicate": false,
+  "is_exact_duplicate": false,
+  "explanation": "This proposal focuses on developing an indigenous optical fiber-based instrument for measuring the Velocity of Detonation (VOD) of explosives in coal mines. While the general concept of using optical fibers for VOD measurement isn't entirely new, the proposal's emphasis on creating a rugged, mine-worthy, and cost-effective solution tailored to Indian coal mine conditions (dust, moisture, temperature, specific explosive formulations, and borehole practices) gives it a unique selling point. The national importance is high, as it aims to reduce reliance on expensive imported instruments, promote self-reliance (Atmanirbhar Bharat), and improve the efficiency and safety of blasting operations in Indian coal mines. The similar proposal focuses on assessing coking coal quality using petrographic, thermal, and spectroscopic techniques to identify active components. While both proposals aim to improve efficiency and reduce reliance on imports within the coal industry, they address fundamentally different problems and employ distinct methodologies. The VOD instrument proposal is novel because it addresses a specific need for a locally manufactured, ruggedized instrument for measuring explosive performance in Indian coal mines, a gap not currently filled by existing imported solutions. The focus on optical fiber technology and high-speed electronics for real-time detonation measurement further differentiates it.\n\n\n[DATABASE MATCHING METRICS - For Reference Only]\n\n- Overall Similarity: 76.07%\n- Max Similarity: 76.07%\n- Similar Documents Found: 1\n- Sections Compared: 1, 4, 5, 6, 7, 8, 8.1, 8.2, 8.3",
+  "confidence": 0.85,
+  "score": 0.75,
+  "decision_data": {
+    "comparison_method": "top_11_proposals",
+    "sections_compared": [
+      "1",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "8.1",
+      "8.2",
+      "8.3"
+    ],
+    "database_metrics": {
+      "max_similarity": 0.76074016,
+      "weighted_avg_similarity": 0.76074016,
+      "overall_similarity": 0.76074016,
+      "similar_docs_count": 1,
+      "similar_doc_ids": [
+        "test-rds1-baseline"
+      ],
+      "top_proposals_count": 1
+    },
+    "llm_analysis": {
+      "novelty_score": 0.75,
+      "is_novel": true,
+      "is_duplicate": false,
+      "confidence": 0.85,
+      "key_differences": [
+        "This proposal focuses on developing a VOD measurement instrument, while the similar proposal focuses on assessing coking coal quality.",
+        "This proposal uses optical fiber technology and high-speed electronics, while the similar proposal uses petrographic, thermal, and spectroscopic techniques.",
+        "This proposal aims to improve blasting efficiency and safety, while the similar proposal aims to improve coking coal blending and utilization."
+      ],
+      "usps": [
+        "Indigenous design tailored for Indian coal mine conditions (dust, moisture, temperature).",
+        "Cost-effective alternative to imported VOD instruments.",
+        "Optical fiber-based sensing for intrinsically safe operation near explosives.",
+        "Real-time, nanosecond-resolved detonation data for engineering analysis.",
+        "Capability to benchmark commercial explosive brands and batches within India."
+      ],
+      "national_importance": "The project aligns with the 'Make in India' and 'Atmanirbhar Bharat' initiatives by promoting indigenous technology development and reducing dependence on imported instruments. It also contributes to improved safety, efficiency, and productivity in the Indian coal mining sector, which is crucial for national energy security."
+    },
+    "similar_docs_details": [
+      {
+        "doc_id": "test-rds1-baseline",
+        "similarity": 0.76074016,
+        "similarity_percent": 76.074016,
+        "file_name": "rds1.pdf",
+        "sections_matched": [
+          "1",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "8.1",
+          "8.2",
+          "8.3"
+        ],
+        "section_comparisons": [
+          {
+            "section_id": "1",
+            "similarity": 0.76074016,
+            "section_text_preview": "Assessment of Coking Coal \u01eauality with Respect to Active Components Present in Coking \nCoal"
+          },
+          {
+            "section_id": "4",
+            "similarity": 0.76074016,
+            "section_text_preview": "Coking coal quality is critical for metallurgical coke production and blast furnace \nperformance. Its behaviour during carbonisation is governed not only by bulk \nproperties (ash, volatile matter, fixed carbon, Ro, CSN, G-index, fluidity) but more \nfundamentally by the active components present in the coal matrix. These include \nreactive macerals (vitrinite, selected inertinite sub-macerals), low-ash fusible organics, \nand specific structural/chemical features that control plasticity, swelling, "
+          },
+          {
+            "section_id": "5",
+            "similarity": 0.76074016,
+            "section_text_preview": "The project aims to identify and characterise active components in Indian and reference \ncoking coals using petrography, thermal analysis and spectroscopic tools such as FTIR, \nRaman and TG\u2013DSC. It will isolate these active components through physical and \nmicro-separation techniques, including density separation, froth flotation, magnetic \nseparation where applicable and petrographic micro-separation, enabling controlled testing. \nAdditionally, the work will quantify vitrinite, inertinite and r"
+          },
+          {
+            "section_id": "6",
+            "similarity": 0.76074016,
+            "section_text_preview": "MoC thrust areas include improvement of production and productivity, value addition, \ncoal beneficiation and innovation / indigenisation. In the steel sector, coking coal \nremains a strategic and often imported resource; its effective scientific utilisation is \ncritical for national self-reliance. \nCurrent coal evaluation protocols in India are largely based on bulk parameters (ash, \nVM, FC, Ro, CSN, G-index, fluidity, dilatation). These do not explicitly quantify the \nactive components that tru"
+          },
+          {
+            "section_id": "7",
+            "similarity": 0.76074016,
+            "section_text_preview": "The Active Component Quality Index (ACQI) will significantly improve the evaluation of \nIndian coking coals by enabling CIL and CMPDI to classify and benchmark coals more \naccurately, going beyond traditional maceral and Ro-based assessments. By establishing a \nstronger correlation between active components and coke quality indices such as CSR and \nCRI, steel plants and washeries will be able to design coal blends that consistently achieve \ntarget coke quality while potentially reducing dependen"
+          },
+          {
+            "section_id": "8",
+            "similarity": 0.76074016,
+            "section_text_preview": "The 36-month work plan includes: (i) sampling and geological documentation of \nIndian and reference coking coals; (ii) laboratory preparation and petrographic / \nmaceral analysis; (iii) physical and micro-separation of active components; (iv) \nintegrated characterisation (FTIR, Raman, TG\u2013DSC, fluidity, dilatation); (v) pilot coke \noven trials and coke microstructure studies; (vi) development of statistical and \nmachine-learning models leading to AC\u01eaI; and (vii) validation using independent \nsamp"
+          },
+          {
+            "section_id": "8.1",
+            "similarity": 0.76074016,
+            "section_text_preview": "Sampling and Preparation\u200b\nCollect approximately 50\u201375 representative coking coal samples from BCCL, CCL, imported \nreference coals and washery products. Prepare samples according to IS:436 and generate \npetrographic blocks and test fractions. \nPhysical and Micro-Separation of Active Components\u200b\nCarry out density separation across multiple density cuts, froth flotation and, where \nnecessary, magnetic separation to enrich reactive fractions. Use petrographic \nmicro-separation or micro-toming to is"
+          },
+          {
+            "section_id": "8.2",
+            "similarity": 0.76074016,
+            "section_text_preview": "The project is structured into twelve Work Packages (WPs) to systematically develop and \nvalidate an Active Component\u2013based Quality Index for Indian coking coals. WP1 covers \nmine- and seam-wise sampling with detailed geological documentation to capture variability \nin rank and maceral composition. WP2 standardises sample preparation and size reduction \nfor petrography and related analyses. WP3 focuses on petrographic and reflectance \nmeasurements, including maceral quantification and Ro determi"
+          },
+          {
+            "section_id": "8.3",
+            "similarity": 0.76074016,
+            "section_text_preview": "Total Project Duration: 36 months"
+          }
+        ]
+      }
+    ]
+  },
+  "llm_raw_response": "```json\n{\n    \"novelty_score\": 0.75,\n    \"is_novel\": true,\n    \"is_duplicate\": false,\n    \"confidence\": 0.85,\n    \"reasoning\": \"This proposal focuses on developing an indigenous optical fiber-based instrument for measuring the Velocity of Detonation (VOD) of explosives in coal mines. While the general concept of using optical fibers for VOD measurement isn't entirely new, the proposal's emphasis on creating a rugged, mine-worthy, and cost-effective solution tailored to Indian coal mine conditions (dust, moisture, temperature, specific explosive formulations, and borehole practices) gives it a unique selling point. The national importance is high, as it aims to reduce reliance on expensive imported instruments, promote self-reliance (Atmanirbhar Bharat), and improve the efficiency and safety of blasting operations in Indian coal mines. The similar proposal focuses on assessing coking coal quality using petrographic, thermal, and spectroscopic techniques to identify active components. While both proposals aim to improve efficiency and reduce reliance on imports within the coal industry, they address fundamentally different problems and employ distinct methodologies. The VOD instrument proposal is novel because it addresses a specific need for a locally manufactured, ruggedized instrument for measuring explosive performance in Indian coal mines, a gap not currently filled by existing imported solutions. The focus on optical fiber technology and high-speed electronics for real-time detonation measurement further differentiates it.\",\n    \"key_differences\": [\n        \"This proposal focuses on developing a VOD measurement instrument, while the similar proposal focuses on assessing coking coal quality.\",\n        \"This proposal uses optical fiber technology and high-speed electronics, while the similar proposal uses petrographic, thermal, and spectroscopic techniques.\",\n        \"This proposal aims to improve blasting efficiency and safety, while the similar proposal aims to improve coking coal blending and utilization.\"\n    ],\n    \"usps\": [\n        \"Indigenous design tailored for Indian coal mine conditions (dust, moisture, temperature).\",\n        \"Cost-effective alternative to imported VOD instruments.\",\n        \"Optical fiber-based sensing for intrinsically safe operation near explosives.\",\n        \"Real-time, nanosecond-resolved detonation data for engineering analysis.\",\n        \"Capability to benchmark commercial explosive brands and batches within India.\"\n    ],\n    \"national_importance\": \"The project aligns with the 'Make in India' and 'Atmanirbhar Bharat' initiatives by promoting indigenous technology development and reducing dependence on imported instruments. It also contributes to improved safety, efficiency, and productivity in the Indian coal mining sector, which is crucial for national energy security.\"\n}\n```",
+  "database_metrics": {
+    "max_similarity": 0.76074016,
+    "weighted_avg_similarity": 0.76074016,
+    "overall_similarity": 0.76074016,
+    "similar_docs_count": 1
+  }
+}

@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applicant Dashboard - Proposal Evaluation System</title>
+    <link rel="stylesheet" href="/static/css/shared.css">
+    <link rel="stylesheet" href="/static/css/evaluation.css">
+    <style>
+        :root {
+            --accent: #f97316;
+            --accent-2: #fb923c;
+            --accent-dark: #ea580c;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(249, 115, 22, 0.25);
+        }
+
+        .header h1 {
+            color: #ffffff;
+        }
+
+        .header p {
+            color: #ffedd5;
+        }
+
+        /* Progress Indicator Styles */
+        .progress-container {
+            background: white;
+            padding: 8px 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            margin: 0;
+        }
+        
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, rgba(249, 115, 22, 0.15), rgba(249, 115, 22, 0.35));
+            z-index: 0;
+        }
+
+        /* Drag-and-drop upload */
+        .dropzone {
+            border: 2px dashed var(--accent);
+            background: linear-gradient(135deg, #fffaf5 0%, #ffffff 100%);
+            padding: 28px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .dropzone:hover {
+            border-color: var(--accent);
+            background: #fff7ed;
+        }
+
+        .dropzone.dragover {
+            border-color: var(--accent);
+            background: #fff7ed;
+            box-shadow: 0 8px 24px rgba(249, 115, 22, 0.15);
+        }
+
+        .dropzone.has-file {
+            border-color: #22c55e;
+            background: #f0fdf4;
+        }
+
+        .dropzone-icon {
+            width: 56px;
+            height: 56px;
+            color: #9ca3af;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .dropzone-text {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .dropzone-text .title {
+            font-weight: 600;
+            color: #6b7280;
+            font-size: 1.15em;
+        }
+
+        .dropzone-text .hint {
+            color: #9ca3af;
+            font-size: 0.95em;
+        }
+
+        .dropzone-filename {
+            color: #0b1c4a;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .dropzone-subtext {
+            color: #475569;
+            font-size: 0.9em;
+        }
+
+        .dropzone-divider {
+            color: #9ca3af;
+            font-size: 0.95em;
+        }
+
+        .dropzone-browse {
+            background: #ffffff;
+            color: var(--accent);
+            border: 2px solid var(--accent);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .dropzone-browse:hover {
+            background: #fff7ed;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2);
+        }
+        
+        .progress-step {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+        
+        .step-circle {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #e0e0e0;
+            color: #999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 500;
+            font-size: 0.75em;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .step-circle.active {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .step-circle.completed {
+            background: #28a745;
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 0.7em;
+            color: #999;
+            text-align: center;
+            max-width: 80px;
+        }
+        
+        .step-label.active {
+            color: var(--accent);
+            font-weight: 500;
+        }
+        
+        .step-line {
+            position: absolute;
+            top: 15px;
+            height: 2px;
+            background: var(--accent);
+            z-index: 1;
+            transition: width 0.3s;
+        }
+        
+        /* Parsed Document Modal Styles */
+        .parsed-doc-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 10000;
+            overflow-y: auto;
+        }
+        
+        .parsed-doc-modal.active {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+        }
+        
+        .parsed-doc-content {
+            background: white;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 1200px;
+            max-height: 95vh;
+            margin-top: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .parsed-doc-header {
+            padding: 20px 30px;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 10;
+            border-radius: 10px 10px 0 0;
+        }
+        
+        .parsed-doc-header h2 {
+            margin: 0;
+        }
+        
+        .parsed-doc-header .file-name {
+            font-size: 0.7em;
+            color: #666;
+            font-weight: normal;
+            margin-left: 8px;
+        }
+        
+        .parsed-doc-body {
+            padding: 30px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .parsed-doc-body.split-view {
+            padding: 0;
+            display: flex;
+            flex-direction: row;
+            height: calc(95vh - 80px);
+            gap: 0;
+        }
+        
+        .pdf-viewer-container {
+            flex: 0 0 50%;
+            width: 50%;
+            border-left: 2px solid #eee;
+            overflow-y: auto;
+            background: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        
+        .pdf-viewer-header {
+            padding: 15px 20px;
+            background: white;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            flex-shrink: 0;
+        }
+        
+        .pdf-viewer-iframe {
+            flex: 1;
+            width: 100%;
+            border: none;
+            background: white;
+            min-height: 0;
+        }
+        
+        .pdf-viewer-iframe[type="application/pdf"] {
+            height: 100%;
+        }
+        
+        .sections-container {
+            flex: 0 0 50%;
+            width: 50%;
+            overflow-y: auto;
+            padding: 30px;
+            min-width: 0;
+        }
+        
+        .parsed-doc-body:not(.split-view) .sections-container {
+            width: 100% !important;
+            flex: none !important;
+        }
+        
+        .view-pdf-btn {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .view-pdf-btn:hover {
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .view-pdf-btn.active {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        
+        .section-item.clickable {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .section-item.clickable:hover {
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .section-item.clickable.active {
+            border-color: var(--accent);
+            background: #fff7ed;
+        }
+        
+        .close-modal-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        
+        .close-modal-btn:hover {
+            background: #c82333;
+        }
+        
+        /* Section display styles from parser-display.js */
+        .section-item {
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        
+        .section-header {
+            padding: 15px;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+        
+        .section-header:hover {
+            background: #e9ecef;
+        }
+        
+        .section-id {
+            font-weight: bold;
+            color: var(--accent);
+            margin-right: 10px;
+        }
+        
+        .section-title {
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .section-badge {
+            background: #17a2b8;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+        
+        .section-content {
+            padding: 15px;
+            display: none;
+        }
+        
+        .section-item.expanded .section-content {
+            display: block;
+        }
+        
+        .section-text {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .section-table {
+            margin-top: 15px;
+        }
+        
+        .section-table table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        
+        .section-table th,
+        .section-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        
+        .section-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #000000;
+        }
+        
+        /* HTML table styles (from LlamaParse) */
+        .section-table div[style*="overflow-x"] {
+            margin-top: 10px;
+        }
+        
+        .section-table div[style*="overflow-x"] table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            font-size: 0.9em;
+        }
+        
+        .section-table div[style*="overflow-x"] table th,
+        .section-table div[style*="overflow-x"] table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        
+        .section-table div[style*="overflow-x"] table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #000000;
+        }
+        
+        .section-image {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        
+        /* Status spinner animation */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Evaluation Overlay Modal Styles */
+        .evaluation-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 10000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+        
+        .evaluation-modal {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .evaluation-modal-header {
+            padding: 25px 30px;
+            border-bottom: 2px solid #e9ecef;
+            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
+            border-radius: 12px 12px 0 0;
+        }
+        
+        .evaluation-modal-body {
+            padding: 30px;
+        }
+        
+        .warning-message {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.4);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(255, 193, 7, 0);
+            }
+        }
+        
+        /* PDF Type Selection Card Styles */
+        .pdf-type-card {
+            transition: all 0.2s;
+        }
+        
+        .pdf-type-card:hover {
+            border-color: var(--accent) !important;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .pdf-type-card.selected {
+            border-color: var(--accent) !important;
+            background: #fff7ed !important;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Applicant Dashboard</h1>
+            <p>View your proposal evaluation - Novelty & Financial Compliance</p>
+        </div>
+        
+        <!-- <div class="nav">
+            <a href="/">Home</a>
+            <a href="applicant-dashboard.html" class="active">Applicant Dashboard</a>
+            <a href="reviewer-dashboard.html">Reviewer Dashboard</a>
+        </div> -->
+        
+        <!-- Progress Indicator -->
+        <div class="progress-container">
+            <div class="progress-steps" id="progressSteps">
+                <div class="progress-step" data-step="1">
+                    <div class="step-circle" id="step1">1</div>
+                    <div class="step-label" id="label1">Upload</div>
+                </div>
+                <div class="progress-step" data-step="2">
+                    <div class="step-circle" id="step2">2</div>
+                    <div class="step-label" id="label2">Parse</div>
+                </div>
+                <div class="progress-step" data-step="3">
+                    <div class="step-circle" id="step3">3</div>
+                    <div class="step-label" id="label3">Check</div>
+                </div>
+                <div class="progress-step" data-step="4">
+                    <div class="step-circle" id="step4">4</div>
+                    <div class="step-label" id="label4">Submit</div>
+                </div>
+                <div class="progress-step" data-step="5">
+                    <div class="step-circle" id="step5">5</div>
+                    <div class="step-label" id="label5">View Results</div>
+                </div>
+                <div class="step-line" id="progressLine"></div>
+            </div>
+        </div>
+        
+        <div class="card">
+            <h2>Submit & View Your Proposal</h2>
+            
+            <!-- Step 1: Upload Section -->
+            <div id="uploadSection" style="border-bottom: 2px solid #eee; padding-bottom: 20px; margin-bottom: 20px;">
+                <h3 style="margin-bottom: 10px;">Step 1: Upload & Parse Proposal</h3>
+                
+                <!-- PDF Type Selection Cards -->
+                <div class="form-group" style="margin-bottom: 20px;">
+                    <label style="display: block; margin-bottom: 10px; font-weight: 600; color: #333;">Select PDF Type:</label>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                        <div class="pdf-type-card" onclick="selectPdfType('regular')" id="regularPdfCard" style="border: 2px solid #ddd; border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.2s; background: white;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2em; margin-bottom: 10px;">📄</div>
+                                <div style="font-weight: 600; color: #333; margin-bottom: 5px;">Regular PDF</div>
+                                <div style="font-size: 0.85em; color: #666;">Text-based PDF document</div>
+                            </div>
+                        </div>
+                        <div class="pdf-type-card" onclick="selectPdfType('scanned')" id="scannedPdfCard" style="border: 2px solid #ddd; border-radius: 8px; padding: 20px; cursor: pointer; transition: all 0.2s; background: white;">
+                            <div style="text-align: center;">
+                                <div style="font-size: 2em; margin-bottom: 10px;">📷</div>
+                                <div style="font-weight: 600; color: #333; margin-bottom: 5px;">Scanned PDF</div>
+                                <div style="font-size: 0.85em; color: #666;">Image-based scanned document</div>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="pdfType" value="regular">
+                </div>
+                
+                <div class="form-group">
+                    <div id="fileDropzone"
+                         class="dropzone"
+                         onclick="triggerFilePicker()"
+                         ondragover="handleDragOver(event)"
+                         ondragleave="handleDragLeave(event)"
+                         ondrop="handleDrop(event)">
+                        <div class="dropzone-icon" aria-hidden="true">
+                            <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M20 16.58A5 5 0 0 0 18 7h-1.26A8 8 0 1 0 4 15.25" />
+                                <path d="M12 12v9" />
+                                <path d="m16 16-4-4-4 4" />
+                            </svg>
+                        </div>
+                        <div class="dropzone-text">
+                            <span class="title">Drag & Drop files here</span>
+                            <span id="dropzoneFileName" class="dropzone-filename">No file selected</span>
+                        </div>
+                        <span class="dropzone-divider">or</span>
+                        <button type="button" class="dropzone-browse" onclick="triggerFilePicker()">Browse Files</button>
+                    </div>
+                    <input type="file" id="pdfFileInput" accept=".pdf" onchange="handleFileSelect(event)" style="display: none;">
+                    <small class="dropzone-subtext" style="color: #666; display: block; margin-top: 5px;">PDF only. The file name will be automatically used.</small>
+                </div>
+                <div class="form-group">
+                    <label>Issuing Authority Name:</label>
+                    <input type="text" id="issuingAuthorityName" placeholder="Enter the name of the issuing authority">
+                    <small style="color: #666; display: block; margin-top: 5px;">Name of the organization/authority issuing this proposal</small>
+                </div>
+                <div class="form-group" id="submissionIdDisplay" style="display: none;">
+                    <label>Submission ID:</label>
+                    <div style="padding: 10px; background: #f8f9fa; border: 1px solid #ddd; border-radius: 4px; font-family: monospace; font-weight: bold; color: var(--accent);">
+                        <span id="submissionIdValue">-</span>
+                    </div>
+                    <small style="color: #666; display: block; margin-top: 5px;">Your unique submission ID (generated after upload)</small>
+                </div>
+                <button id="uploadButton" onclick="handleUpload(event)" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);">Upload & Parse Proposal</button>
+                <div id="uploadResult" class="result" style="margin-top: 15px;"></div>
+            </div>
+            
+            <!-- Step 2: Check Parsed Document (hidden initially) -->
+            <div id="checkSection" style="display: none; border-bottom: 2px solid #eee; padding-bottom: 20px; margin-bottom: 20px;">
+                <h3 style="margin-top: 0;">Step 2: Check Parsed Document</h3>
+                <p style="color: #666; margin-bottom: 15px;">Review the parsed document to ensure all sections are correctly extracted.</p>
+                <button onclick="viewParsedDocument()" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); color: #fff;">View Parsed Document</button>
+            </div>
+            
+            <!-- Step 3: Submit (hidden initially) -->
+            <div id="submitSection" style="display: none; border-bottom: 2px solid #eee; padding-bottom: 20px; margin-bottom: 20px;">
+                <h3 style="margin-top: 0;">Step 3: Submit Proposal</h3>
+                <p style="color: #666; margin-bottom: 15px;">Once you've verified the parsed document, submit your proposal for evaluation.</p>
+                <button onclick="submitProposalManually()" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); color: #fff;">Submit Proposal</button>
+            </div>
+            
+            <!-- View Evaluation Section -->
+            <div id="viewResultsSection" style="display: none;">
+                <h3 style="margin-top: 0;">View Evaluation Results</h3>
+                <div class="form-group">
+                    <label>Proposal ID:</label>
+                    <input type="text" id="proposalId" placeholder="Enter your proposal ID">
+                </div>
+                <button onclick="runEvaluation()" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); color: #fff;">View Evaluation</button>
+            </div>
+            
+            <!-- Evaluation Status Overlay Modal -->
+            <div id="evaluationStatus" class="evaluation-overlay" style="display: none;">
+                <div class="evaluation-modal">
+                    <div class="evaluation-modal-header">
+                        <h3 style="margin: 0; color: var(--accent-dark); display: flex; align-items: center; gap: 10px;">
+                            <span class="status-spinner" style="display: inline-block; width: 24px; height: 24px; border: 3px solid var(--accent); border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite;"></span>
+                            Evaluation in Progress
+                        </h3>
+                    </div>
+                    <div class="evaluation-modal-body">
+                        <div class="warning-message" style="background: #fff3cd; border: 2px solid #ffc107; border-radius: 6px; padding: 15px; margin-bottom: 20px; text-align: center;">
+                            <strong style="color: #856404; font-size: 1.1em;">Please do not refresh or close this page</strong>
+                            <p style="margin: 8px 0 0 0; color: #856404; font-size: 0.95em;">Your proposal is being evaluated. Closing this page may interrupt the process.</p>
+                        </div>
+                        <div id="statusMessages" style="margin-top: 15px;">
+                            <!-- Status messages will be inserted here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="evaluateResult" class="result"></div>
+        </div>
+        
+        <!-- Evaluation Results Display -->
+        <div id="evaluationResults" style="display: none;"></div>
+    </div>
+    
+    <!-- Parsed Document Modal -->
+        <div id="parsedDocModal" class="parsed-doc-modal">
+        <div class="parsed-doc-content">
+            <div class="parsed-doc-header">
+                <h2 id="parsedDocTitle">Parsed Document</h2>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <button id="viewPdfBtn" class="view-pdf-btn" onclick="togglePdfView()">
+                        <span>📄</span>
+                        <span id="viewPdfBtnText">View PDF</span>
+                    </button>
+                    <button class="close-modal-btn" onclick="closeParsedDocumentModal()">Close</button>
+                </div>
+            </div>
+            <div class="parsed-doc-body" id="parsedDocBody">
+                <div id="parsedDocStats" style="margin-bottom: 20px;"></div>
+                <div class="sections-container" id="sectionsContainer">
+                    <div id="parsedDocContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/applicant-display.js"></script>
+    <script src="/static/js/parser-display.js"></script>
+    <script>
+        let droppedFile = null;
+        let selectedPdfType = 'regular'; // Default to regular PDF
+
+        // PDF Type Selection
+        function selectPdfType(type) {
+            selectedPdfType = type;
+            document.getElementById('pdfType').value = type;
+            
+            // Update card styles
+            const regularCard = document.getElementById('regularPdfCard');
+            const scannedCard = document.getElementById('scannedPdfCard');
+            
+            if (type === 'regular') {
+                regularCard.classList.add('selected');
+                scannedCard.classList.remove('selected');
+            } else {
+                scannedCard.classList.add('selected');
+                regularCard.classList.remove('selected');
+            }
+        }
+        
+        // Initialize with regular PDF selected (will be called in main onload)
+
+        // Update progress indicator
+        function updateProgress(currentStep) {
+            const steps = [1, 2, 3, 4, 5];
+            
+            steps.forEach((step, index) => {
+                const circle = document.getElementById(`step${step}`);
+                const label = document.getElementById(`label${step}`);
+                
+                if (step < currentStep) {
+                    circle.classList.remove('active');
+                    circle.classList.add('completed');
+                    label.classList.remove('active');
+                } else if (step === currentStep) {
+                    circle.classList.add('active');
+                    circle.classList.remove('completed');
+                    label.classList.add('active');
+                } else {
+                    circle.classList.remove('active', 'completed');
+                    label.classList.remove('active');
+                }
+            });
+            
+            // Update progress line
+            const progressLine = document.getElementById('progressLine');
+            const progressPercent = ((currentStep - 1) / (steps.length - 1)) * 100;
+            progressLine.style.width = progressPercent + '%';
+            progressLine.style.left = '0';
+        }
+        
+        // Handle file selection from file picker
+        function triggerFilePicker() {
+            const fileInput = document.getElementById('pdfFileInput');
+            if (fileInput) fileInput.click();
+        }
+
+        function handleDragOver(event) {
+            event.preventDefault();
+            const dropzone = document.getElementById('fileDropzone');
+            if (dropzone) dropzone.classList.add('dragover');
+        }
+
+        function handleDragLeave(event) {
+            event.preventDefault();
+            const dropzone = document.getElementById('fileDropzone');
+            if (dropzone) dropzone.classList.remove('dragover');
+        }
+
+        function setSelectedFile(file) {
+            const fileNameEl = document.getElementById('dropzoneFileName');
+            const dropzone = document.getElementById('fileDropzone');
+            if (fileNameEl) fileNameEl.textContent = file.name;
+            if (dropzone) dropzone.classList.add('has-file');
+        }
+
+        function clearSelectedFileState() {
+            const dropzone = document.getElementById('fileDropzone');
+            if (dropzone) dropzone.classList.remove('has-file');
+        }
+
+        function handleFileSelect(event) {
+            const fileInput = event.target;
+            const file = fileInput.files[0];
+            droppedFile = null;
+            
+            if (file) {
+                setSelectedFile(file);
+            } else {
+                clearSelectedFileState();
+            }
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            const dropzone = document.getElementById('fileDropzone');
+            if (dropzone) dropzone.classList.remove('dragover');
+            
+            const fileList = event.dataTransfer?.files;
+            const file = fileList && fileList.length > 0 ? fileList[0] : null;
+            if (!file) return;
+            
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+                showResult('uploadResult', 'Please select a PDF file', true);
+                return;
+            }
+            
+            droppedFile = file;
+            const fileInput = document.getElementById('pdfFileInput');
+            if (fileInput) fileInput.value = '';
+            setSelectedFile(file);
+        }
+        
+        // Upload handler
+        async function handleUpload(event) {
+            const fileInput = document.getElementById('pdfFileInput');
+            const issuingAuthorityName = document.getElementById('issuingAuthorityName').value;
+            const button = event?.target || document.getElementById('uploadButton');
+            
+            // Choose dropped file first, then fallback to input
+            const file = droppedFile || (fileInput?.files ? fileInput.files[0] : null);
+            
+            // Check if file is selected
+            if (!file) {
+                showResult('uploadResult', 'Please select a PDF file', true);
+                return;
+            }
+            
+            const fileName = file.name;
+            
+            console.log('Selected file:', file);
+            console.log('File name:', fileName);
+            console.log('File size:', file.size);
+            console.log('File type:', file.type);
+            
+            if (!fileName.toLowerCase().endsWith('.pdf')) {
+                showResult('uploadResult', 'Please select a PDF file', true);
+                return;
+            }
+            
+            if (!issuingAuthorityName || issuingAuthorityName.trim() === '') {
+                showResult('uploadResult', 'Please enter the Issuing Authority Name', true);
+                return;
+            }
+            
+            updateProgress(2); // Move to Parse step
+            showLoading(button, 'Uploading & Parsing...');
+            
+            try {
+                console.log('Calling uploadAndParse with file:', file.name, 'PDF Type:', selectedPdfType);
+                const result = await uploadAndParse(file, fileName, null, null, null, issuingAuthorityName, selectedPdfType);
+                
+                // Store doc_id
+                setCurrentDocId(result.doc_id);
+                document.getElementById('proposalId').value = result.doc_id;
+                
+                // Display submission ID if available
+                if (result.submission_id) {
+                    document.getElementById('submissionIdValue').textContent = result.submission_id;
+                    document.getElementById('submissionIdDisplay').style.display = 'block';
+                }
+                
+                // Show success message
+                const sectionsMsg = result.all_sections_present
+                    ? `All ${result.sections_found} sections found! Ready for submission.`
+                    : result.sections_found 
+                        ? `Found ${result.sections_found} sections (21 expected).`
+                        : 'Parsing completed.';
+                
+                showResult('uploadResult', {
+                    message: `Document parsed successfully! ${sectionsMsg}`,
+                    doc_id: result.doc_id,
+                    status: result.status,
+                    submission_id: result.submission_id
+                });
+                
+                // Show Step 2 (Check) and Step 3 (Submit)
+                document.getElementById('checkSection').style.display = 'block';
+                document.getElementById('submitSection').style.display = 'block';
+                
+                // Update progress to Step 3 (Check)
+                updateProgress(3);
+                
+            } catch (error) {
+                showResult('uploadResult', `Error: ${error.message}`, true);
+                updateProgress(1); // Back to Upload step
+            } finally {
+                hideLoading(button, 'Upload & Parse Proposal');
+            }
+        }
+        
+        // View parsed document in modal
+        async function viewParsedDocument() {
+            const docId = getCurrentDocId() || document.getElementById('proposalId').value;
+            
+            if (!docId) {
+                showResult('uploadResult', 'Please upload a document first', true);
+                return;
+            }
+            
+            const modal = document.getElementById('parsedDocModal');
+            const contentDiv = document.getElementById('parsedDocContent');
+            const statsDiv = document.getElementById('parsedDocStats');
+            const titleDiv = document.getElementById('parsedDocTitle');
+            
+            // Reset PDF view state
+            pdfViewActive = false;
+            const body = document.getElementById('parsedDocBody');
+            body.classList.remove('split-view');
+            const btn = document.getElementById('viewPdfBtn');
+            if (btn) {
+                btn.classList.remove('active');
+                document.getElementById('viewPdfBtnText').textContent = 'View PDF';
+            }
+            
+            // Show loading
+            contentDiv.innerHTML = '<p>Loading parsed document...</p>';
+            modal.classList.add('active');
+            
+            try {
+                // Fetch parsed document
+                let parserData;
+                if (typeof getParsedDocument === 'function') {
+                    parserData = await getParsedDocument(docId);
+                } else if (typeof window !== 'undefined' && typeof window.getParsedDocument === 'function') {
+                    parserData = await window.getParsedDocument(docId);
+                } else {
+                    const API_BASE = window.API_BASE || 'http://localhost:8000';
+                    const response = await fetch(`${API_BASE}/api/v1/proposals/parsed-document/${docId}`, {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer test-token'
+                        }
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    parserData = await response.json();
+                }
+                
+                const parserOutput = parserData.parser_output || parserData;
+                
+                // Update title with smaller file name
+                titleDiv.innerHTML = `Parsed Document<span class="file-name">${parserData.file_name || 'Unknown'}</span>`;
+                
+                // Display stats
+                if (parserOutput.metadata) {
+                    const metadata = parserOutput.metadata;
+                    statsDiv.innerHTML = `
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px;">
+                            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                                <div style="font-size: 2em; font-weight: bold; color: var(--accent);">${metadata.total_pages || 0}</div>
+                                <div style="color: #666; font-size: 0.9em;">Total Pages</div>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                                <div style="font-size: 2em; font-weight: bold; color: var(--accent);">${metadata.total_sections || 0}</div>
+                                <div style="color: #666; font-size: 0.9em;">Total Sections</div>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                                <div style="font-size: 2em; font-weight: bold; color: var(--accent);">${metadata.total_tables || 0}</div>
+                                <div style="color: #666; font-size: 0.9em;">Total Tables</div>
+                            </div>
+                            <div style="text-align: center; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                                <div style="font-size: 2em; font-weight: bold; color: var(--accent);">${metadata.total_images || 0}</div>
+                                <div style="color: #666; font-size: 0.9em;">Total Images</div>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                // Display sections using parser-display.js functions
+                displaySectionsInModal(parserOutput.sections || []);
+                
+            } catch (error) {
+                contentDiv.innerHTML = `<p style="color: #dc3545;">Error loading parsed document: ${error.message}</p>`;
+                console.error('Error viewing parsed document:', error);
+            }
+        }
+        
+        // Display sections in modal (using parser-display.js logic)
+        function displaySectionsInModal(sections) {
+            const container = document.getElementById('parsedDocContent');
+            if (!sections || sections.length === 0) {
+                container.innerHTML = '<p>No sections found in the parsed document.</p>';
+                return;
+            }
+            
+            container.innerHTML = sections.map((section, index) => {
+                return createSectionHTML(section, index);
+            }).join('');
+            
+            // Add click handlers for expand/collapse and PDF navigation
+            container.querySelectorAll('.section-item').forEach((item, index) => {
+                const section = sections[index];
+                if (section) {
+                    // Make section clickable for PDF navigation
+                    item.classList.add('clickable');
+                    item.setAttribute('data-start-page', section.start_page || '');
+                    item.setAttribute('data-end-page', section.end_page || '');
+                    
+                    item.addEventListener('click', function(e) {
+                        if (e.target.tagName !== 'BUTTON' && !e.target.closest('button')) {
+                            // Toggle expand/collapse
+                            this.classList.toggle('expanded');
+                            
+                            // Navigate to PDF page if PDF view is active
+                            if (isPdfViewActive()) {
+                                const startPage = section.start_page;
+                                console.log('Section clicked, start_page:', startPage, 'type:', typeof startPage);
+                                
+                                // Handle different page number formats
+                                let pageNum = null;
+                                if (startPage !== null && startPage !== undefined && startPage !== 'N/A') {
+                                    if (typeof startPage === 'number') {
+                                        pageNum = startPage;
+                                    } else if (typeof startPage === 'string') {
+                                        const parsed = parseInt(startPage);
+                                        if (!isNaN(parsed)) {
+                                            pageNum = parsed;
+                                        }
+                                    }
+                                }
+                                
+                                if (pageNum && pageNum > 0) {
+                                    console.log('Navigating to page:', pageNum);
+                                    navigateToPdfPage(pageNum);
+                                    // Highlight active section
+                                    container.querySelectorAll('.section-item').forEach(s => s.classList.remove('active'));
+                                    this.classList.add('active');
+                                } else {
+                                    console.warn('Invalid page number:', startPage);
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        }
+        
+        let pdfViewActive = false;
+        let currentDocId = null;
+        let pdfIframe = null;
+        
+        function isPdfViewActive() {
+            return pdfViewActive;
+        }
+        
+        function togglePdfView() {
+            const body = document.getElementById('parsedDocBody');
+            const btn = document.getElementById('viewPdfBtn');
+            const btnText = document.getElementById('viewPdfBtnText');
+            const stats = document.getElementById('parsedDocStats');
+            const sectionsContainer = document.getElementById('sectionsContainer');
+            
+            if (!pdfViewActive) {
+                // Activate split view
+                pdfViewActive = true;
+                body.classList.add('split-view');
+                btn.classList.add('active');
+                btnText.textContent = 'Hide PDF';
+                
+                // Hide stats in split view
+                if (stats) stats.style.display = 'none';
+                
+                // Create PDF viewer container
+                if (!document.getElementById('pdfViewerContainer')) {
+                    const pdfContainer = document.createElement('div');
+                    pdfContainer.id = 'pdfViewerContainer';
+                    pdfContainer.className = 'pdf-viewer-container';
+                    pdfContainer.innerHTML = `
+                        <div class="pdf-viewer-header">
+                            <h3 style="margin: 0; color: var(--accent-dark);">PDF Document</h3>
+                            <div style="font-size: 0.9em; color: #666;">
+                                <span>Click on a section to jump to its page</span>
+                            </div>
+                        </div>
+                        <iframe id="pdfIframe" class="pdf-viewer-iframe" src=""></iframe>
+                    `;
+                    // Insert PDF container after sections container (sections on left, PDF on right)
+                    body.appendChild(pdfContainer);
+                }
+                
+                // Load PDF (async, no need to await)
+                loadPdfInViewer().catch(error => {
+                    console.error('Failed to load PDF:', error);
+                });
+            } else {
+                // Deactivate split view
+                pdfViewActive = false;
+                body.classList.remove('split-view');
+                btn.classList.remove('active');
+                btnText.textContent = 'View PDF';
+                
+                // Show stats
+                if (stats) stats.style.display = 'block';
+                
+                // Remove PDF viewer
+                const pdfContainer = document.getElementById('pdfViewerContainer');
+                if (pdfContainer) {
+                    pdfContainer.remove();
+                }
+            }
+        }
+        
+        async function loadPdfInViewer() {
+            const docId = getCurrentDocId() || document.getElementById('proposalId')?.value;
+            if (!docId) {
+                console.error('No doc_id available to load PDF');
+                return;
+            }
+            
+            currentDocId = docId;
+            const iframe = document.getElementById('pdfIframe');
+            if (!iframe) return;
+            
+            // Show loading state
+            iframe.style.display = 'none';
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'pdfLoadingDiv';
+            loadingDiv.style.cssText = 'display: flex; align-items: center; justify-content: center; height: 100%; flex-direction: column; gap: 15px;';
+            loadingDiv.innerHTML = `
+                <div class="status-spinner" style="display: inline-block; width: 40px; height: 40px; border: 4px solid var(--accent); border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                <div style="color: #666; font-size: 1.1em;">Loading PDF...</div>
+            `;
+            iframe.parentElement.appendChild(loadingDiv);
+            
+            try {
+                const API_BASE = window.API_BASE || 'http://localhost:8000';
+                const AUTH_TOKEN = window.AUTH_TOKEN || 'Bearer test-token';
+                const pdfUrl = `${API_BASE}/api/v1/proposals/pdf/${docId}`;
+                
+                // Fetch PDF as blob with authentication
+                const response = await fetch(pdfUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': AUTH_TOKEN
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Failed to load PDF: ${response.status} ${response.statusText}`);
+                }
+                
+                // Create blob URL
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                
+                // Set iframe source to blob URL
+                iframe.src = blobUrl + '#page=1';
+                pdfIframe = iframe;
+                
+                // Show iframe and hide loading
+                loadingDiv.remove();
+                iframe.style.display = 'block';
+            } catch (error) {
+                console.error('Error loading PDF:', error);
+                loadingDiv.innerHTML = `
+                    <div style="color: #dc3545; font-size: 1.1em; text-align: center; padding: 20px;">
+                        <strong>Error loading PDF</strong><br>
+                        <span style="font-size: 0.9em;">${error.message}</span>
+                    </div>
+                `;
+            }
+        }
+        
+        function navigateToPdfPage(pageNumber) {
+            if (!pdfIframe) {
+                console.error('PDF iframe not found');
+                return;
+            }
+            
+            console.log('navigateToPdfPage called with page:', pageNumber);
+            
+            // Get current blob URL (remove any existing page fragment)
+            const currentSrc = pdfIframe.src;
+            const baseUrl = currentSrc.split('#')[0];
+            
+            // Method 1: Try PDF.js viewer API first (if available)
+            try {
+                const viewerWindow = pdfIframe.contentWindow;
+                if (viewerWindow) {
+                    // Check immediately
+                    if (viewerWindow.PDFViewerApplication) {
+                        console.log('Using PDF.js API to navigate to page:', pageNumber);
+                        viewerWindow.PDFViewerApplication.page = pageNumber;
+                        return;
+                    }
+                    
+                    // Wait a bit and try again
+                    setTimeout(() => {
+                        try {
+                            if (viewerWindow.PDFViewerApplication) {
+                                console.log('Using PDF.js API (delayed) to navigate to page:', pageNumber);
+                                viewerWindow.PDFViewerApplication.page = pageNumber;
+                                return;
+                            }
+                        } catch (e) {
+                            console.log('PDF.js API not available, trying URL fragment');
+                        }
+                    }, 200);
+                }
+            } catch (e) {
+                console.log('Cannot access iframe content (cross-origin), using URL fragment');
+            }
+            
+            // Method 2: Force reload with URL fragment
+            // Use #page=N format which works with most PDF viewers
+            const newUrl = baseUrl + `#page=${pageNumber}`;
+            console.log('Setting iframe src to:', newUrl);
+            
+            // Force reload by setting src
+            pdfIframe.src = '';
+            setTimeout(() => {
+                pdfIframe.src = newUrl;
+                
+                // After reload, try PDF.js again
+                pdfIframe.onload = function() {
+                    console.log('PDF iframe reloaded, trying PDF.js API');
+                    setTimeout(() => {
+                        try {
+                            const viewerWindow = pdfIframe.contentWindow;
+                            if (viewerWindow && viewerWindow.PDFViewerApplication) {
+                                console.log('PDF.js available after reload, setting page to:', pageNumber);
+                                viewerWindow.PDFViewerApplication.page = pageNumber;
+                            } else {
+                                console.log('PDF.js not available, relying on URL fragment');
+                            }
+                        } catch (e) {
+                            console.log('Cannot access PDF.js after reload:', e);
+                        }
+                    }, 500);
+                };
+            }, 50);
+        }
+        
+        function closeParsedDocumentModal() {
+            // Reset PDF view state
+            pdfViewActive = false;
+            const body = document.getElementById('parsedDocBody');
+            body.classList.remove('split-view');
+            const pdfContainer = document.getElementById('pdfViewerContainer');
+            if (pdfContainer) {
+                // Clean up blob URL if it exists
+                const iframe = document.getElementById('pdfIframe');
+                if (iframe && iframe.src && iframe.src.startsWith('blob:')) {
+                    URL.revokeObjectURL(iframe.src.split('#')[0]);
+                }
+                pdfContainer.remove();
+            }
+            const btn = document.getElementById('viewPdfBtn');
+            if (btn) {
+                btn.classList.remove('active');
+                document.getElementById('viewPdfBtnText').textContent = 'View PDF';
+            }
+            
+            document.getElementById('parsedDocModal').classList.remove('active');
+        }
+        
+        // Close modal on background click
+        document.getElementById('parsedDocModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeParsedDocumentModal();
+            }
+        });
+        
+        // Submit proposal manually
+        async function submitProposalManually() {
+            const docId = getCurrentDocId() || document.getElementById('proposalId').value;
+            
+            if (!docId) {
+                showResult('uploadResult', 'Please upload a document first', true);
+                return;
+            }
+            
+            if (!confirm('Are you sure you want to submit this proposal? Once submitted, it cannot be edited.')) {
+                return;
+            }
+            
+            const button = event.target;
+            showLoading(button, 'Submitting...');
+            updateProgress(4); // Move to Submit step
+            
+            try {
+                let result;
+                const API_BASE = window.API_BASE || 'http://localhost:8000';
+                
+                if (typeof submitProposal === 'function') {
+                    result = await submitProposal(docId);
+                } else if (typeof window !== 'undefined' && typeof window.submitProposal === 'function') {
+                    result = await window.submitProposal(docId);
+                } else {
+                    const response = await fetch(`${API_BASE}/api/v1/proposals/submit`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer test-token'
+                        },
+                        body: JSON.stringify({ doc_id: docId })
+                    });
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.detail || `HTTP ${response.status}: ${response.statusText}`);
+                    }
+                    result = await response.json();
+                }
+                
+                showResult('uploadResult', {
+                    message: result.message,
+                    doc_id: result.doc_id,
+                    status: result.status,
+                    auto_approved: result.auto_approved,
+                    processing_started: result.processing_started
+                });
+                
+                // Hide submit section, show view results
+                document.getElementById('submitSection').style.display = 'none';
+                document.getElementById('viewResultsSection').style.display = 'block';
+                updateProgress(5); // Move to View Results step
+                
+                // If processing started, wait a bit then show evaluation with status messages
+                if (result.processing_started) {
+                    setTimeout(() => {
+                        document.getElementById('proposalId').value = result.doc_id;
+                        setTimeout(() => {
+                            runEvaluationWithStatus();
+                        }, 2000);
+                    }, 2000);
+                }
+                
+            } catch (error) {
+                showResult('uploadResult', `Error: ${error.message}`, true);
+            } finally {
+                hideLoading(button, 'Submit Proposal');
+            }
+        }
+        
+        window.onload = function() {
+            // Initialize PDF type selection
+            selectPdfType('regular');
+            
+            updateProgress(1); // Start at Upload step
+            
+            // Check for doc_id in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const docId = urlParams.get('doc_id');
+            const autoApproved = urlParams.get('auto_approved') === 'true';
+            const viewEvaluation = urlParams.get('view_evaluation') === 'true';
+            
+            const sessionDocId = getCurrentDocId();
+            const proposalId = docId || sessionDocId || '';
+            
+            if (proposalId) {
+                document.getElementById('proposalId').value = proposalId;
+            }
+            
+            // Check proposal status on page load
+            if (proposalId) {
+                checkProposalStatus(proposalId).then(status => {
+                    if (status === 'rejected') {
+                        updateProgress(5);
+                        document.getElementById('viewResultsSection').style.display = 'block';
+                        const resultDiv = document.getElementById('evaluateResult');
+                        resultDiv.innerHTML = `
+                            <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 5px; margin-bottom: 15px; border: 1px solid #f5c6cb;">
+                                <strong>Proposal Rejected</strong><br>
+                                This proposal has been rejected and cannot be evaluated further. Please contact the reviewer for details.
+                            </div>
+                        `;
+                        // Disable evaluation button
+                        const evalButton = document.querySelector('button[onclick="runEvaluation()"]');
+                        if (evalButton) {
+                            evalButton.disabled = true;
+                            evalButton.style.opacity = '0.5';
+                            evalButton.style.cursor = 'not-allowed';
+                        }
+                        return;
+                    }
+                    
+                    // Continue with normal flow if not rejected
+                    if (autoApproved) {
+                        updateProgress(5);
+                        document.getElementById('viewResultsSection').style.display = 'block';
+                        const resultDiv = document.getElementById('evaluateResult');
+                        resultDiv.innerHTML = `
+                            <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 15px;">
+                        <strong>Document Auto-Approved!</strong> All 21 sections were found and the document has been processed automatically.
+                    </div>
+                `;
+                setTimeout(() => runEvaluationWithStatus(), 2000);
+                        if (window.history.replaceState) {
+                            window.history.replaceState({}, '', window.location.pathname);
+                        }
+                    } else if (viewEvaluation) {
+                        updateProgress(5);
+                        document.getElementById('viewResultsSection').style.display = 'block';
+                        setTimeout(() => runEvaluationWithStatus(), 1000);
+                        if (window.history.replaceState) {
+                            window.history.replaceState({}, '', window.location.pathname);
+                        }
+                    }
+                }).catch(error => {
+                    console.warn('Could not check proposal status on load:', error);
+                });
+            }
+            
+            // Original logic (fallback if no proposalId)
+            if (!proposalId && autoApproved) {
+                updateProgress(5);
+                document.getElementById('viewResultsSection').style.display = 'block';
+                const resultDiv = document.getElementById('evaluateResult');
+                resultDiv.innerHTML = `
+                    <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 5px; margin-bottom: 15px;">
+                        <strong>Document Auto-Approved!</strong> All 21 sections were found and the document has been processed automatically.
+                    </div>
+                `;
+                setTimeout(() => runEvaluationWithStatus(), 2000);
+                if (window.history.replaceState) {
+                    window.history.replaceState({}, '', window.location.pathname);
+                }
+            } else if (!proposalId && viewEvaluation) {
+                updateProgress(5);
+                document.getElementById('viewResultsSection').style.display = 'block';
+                setTimeout(() => runEvaluationWithStatus(), 1000);
+                if (window.history.replaceState) {
+                    window.history.replaceState({}, '', window.location.pathname);
+                }
+            }
+        };
+        
+        // Check proposal status helper function
+        async function checkProposalStatus(proposalId) {
+            try {
+                const API_BASE = window.API_BASE || 'http://localhost:8000';
+                const statusResponse = await fetch(`${API_BASE}/api/v1/approvals/status/${proposalId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer test-token'
+                    }
+                });
+                
+                if (statusResponse.ok) {
+                    const statusData = await statusResponse.json();
+                    return statusData.status;
+                }
+                return null;
+            } catch (error) {
+                console.warn('Could not check proposal status:', error);
+                return null;
+            }
+        }
+        
+        // Show evaluation status messages sequentially
+        function showEvaluationStatus() {
+            const statusDiv = document.getElementById('evaluationStatus');
+            const messagesDiv = document.getElementById('statusMessages');
+            const resultDiv = document.getElementById('evaluateResult');
+            
+            // Hide previous results
+            if (resultDiv) {
+                resultDiv.innerHTML = '';
+                resultDiv.style.display = 'none';
+            }
+            
+            // Show overlay modal (blocks all interaction)
+            statusDiv.style.display = 'flex';
+            messagesDiv.innerHTML = '';
+            
+            // Prevent page navigation/closing
+            window.addEventListener('beforeunload', preventNavigation);
+            
+            // Status messages in sequence
+            const statuses = [
+                { message: 'Checking novelty...', icon: '', delay: 0 },
+                { message: 'Searching web...', icon: '', delay: 1500 },
+                { message: 'Checking financial...', icon: '', delay: 4000 }
+            ];
+            
+            statuses.forEach((status, index) => {
+                setTimeout(() => {
+                    const statusItem = document.createElement('div');
+                    statusItem.style.cssText = 'padding: 15px; margin-bottom: 12px; background: #f8f9fa; border-radius: 8px; border-left: 4px solid var(--accent); display: flex; align-items: center; gap: 12px; box-shadow: 0 2px 4px rgba(0,0,0,0.05);';
+                    statusItem.innerHTML = `
+                        <span style="font-size: 1.3em;">${status.icon}</span>
+                        <span style="flex: 1; font-weight: 500; color: #333; font-size: 1.05em;">${status.message}</span>
+                        <span class="status-spinner" style="display: inline-block; width: 18px; height: 18px; border: 2px solid var(--accent); border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite;"></span>
+                    `;
+                    messagesDiv.appendChild(statusItem);
+                }, status.delay);
+            });
+        }
+        
+        // Prevent navigation during evaluation
+        function preventNavigation(e) {
+            e.preventDefault();
+            e.returnValue = 'Your proposal is being evaluated. Are you sure you want to leave?';
+            return e.returnValue;
+        }
+        
+        // Update status message to completed
+        function updateStatusMessage(message, completed = false) {
+            const messagesDiv = document.getElementById('statusMessages');
+            const items = messagesDiv.querySelectorAll('div');
+            
+            items.forEach(item => {
+                const messageText = item.textContent.trim();
+                if (messageText.includes(message)) {
+                    const spinner = item.querySelector('.status-spinner');
+                    if (spinner) {
+                        spinner.style.display = 'none';
+                    }
+                    if (completed) {
+                        item.style.borderLeftColor = '#28a745';
+                        item.innerHTML = item.innerHTML.replace(/<span class="status-spinner[^>]*>.*?<\/span>/, '');
+                        if (!item.innerHTML.includes('Complete')) {
+                            item.innerHTML = item.innerHTML.replace(/(<span[^>]*>.*?<\/span>)/, '$1 <span style="color: #28a745; font-weight: bold;">Complete</span>');
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Hide status and show results
+        function hideEvaluationStatus() {
+            const statusDiv = document.getElementById('evaluationStatus');
+            statusDiv.style.display = 'none';
+            
+            // Remove navigation prevention
+            window.removeEventListener('beforeunload', preventNavigation);
+        }
+        
+        // Run evaluation with status messages
+        async function runEvaluationWithStatus() {
+            const proposalId = document.getElementById('proposalId').value;
+            
+            if (!proposalId) {
+                showResult('evaluateResult', 'Please enter a proposal ID', true);
+                return;
+            }
+            
+            // Check proposal status before running evaluation
+            try {
+                const API_BASE = window.API_BASE || 'http://localhost:8000';
+                const statusResponse = await fetch(`${API_BASE}/api/v1/approvals/status/${proposalId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer test-token'
+                    }
+                });
+                
+                if (statusResponse.ok) {
+                    const statusData = await statusResponse.json();
+                    const proposalStatus = statusData.status;
+                    
+                    if (proposalStatus === 'rejected') {
+                        showResult('evaluateResult', 
+                            'This proposal has been rejected and cannot be evaluated further. Please contact the reviewer for details.', 
+                            true
+                        );
+                        return;
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not check proposal status:', error);
+                // Continue with evaluation if status check fails
+            }
+            
+            // Show status messages
+            showEvaluationStatus();
+            
+            try {
+                const proposalText = "Loading evaluation results...";
+                const proposalChunks = [];
+                const metadata = {};
+                
+                // Start evaluation (this runs novelty -> financial)
+                // The evaluation runs synchronously: novelty (which includes web search) -> financial
+                const data = await evaluateProposal(proposalId, proposalText, proposalChunks, metadata, null, "applicant");
+                
+                // Mark all statuses as complete (evaluation is done)
+                updateStatusMessage('Checking novelty...', true);
+                updateStatusMessage('Searching web...', true);
+                updateStatusMessage('Checking financial...', true);
+                
+                // Wait a moment then hide status and show results
+                setTimeout(() => {
+                    hideEvaluationStatus();
+                    
+                    const displayFn = window.displayApplicantResults || displayApplicantResults;
+                    if (typeof displayFn === 'function') {
+                        displayFn(data);
+                        const resultDiv = document.getElementById('evaluateResult');
+                        if (resultDiv && !resultDiv.querySelector('.evaluation-results')) {
+                            resultDiv.innerHTML = '';
+                        }
+                        resultDiv.style.display = 'block';
+                    } else {
+                        showResult('evaluateResult', 'Error: Display function not available. Please refresh the page.', true);
+                    }
+                }, 1000);
+                
+            } catch (error) {
+                hideEvaluationStatus();
+                showResult('evaluateResult', `Error: ${error.message}`, true);
+                console.error('Evaluation error:', error);
+            }
+        }
+        
+        async function runEvaluation() {
+            const proposalId = document.getElementById('proposalId').value;
+            
+            if (!proposalId) {
+                showResult('evaluateResult', 'Please enter a proposal ID', true);
+                return;
+            }
+            
+            // Show overlay immediately when button is pressed
+            showEvaluationStatus();
+            
+            // Check proposal status before running evaluation
+            try {
+                const API_BASE = window.API_BASE || 'http://localhost:8000';
+                const statusResponse = await fetch(`${API_BASE}/api/v1/approvals/status/${proposalId}`, {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer test-token'
+                    }
+                });
+                
+                if (statusResponse.ok) {
+                    const statusData = await statusResponse.json();
+                    const proposalStatus = statusData.status;
+                    
+                    if (proposalStatus === 'rejected') {
+                        hideEvaluationStatus();
+                        showResult('evaluateResult', 
+                            'This proposal has been rejected and cannot be evaluated further. Please contact the reviewer for details.', 
+                            true
+                        );
+                        return;
+                    }
+                }
+            } catch (error) {
+                console.warn('Could not check proposal status:', error);
+                // Continue with evaluation if status check fails
+            }
+            
+            try {
+                const proposalText = "Loading evaluation results...";
+                const proposalChunks = [];
+                const metadata = {};
+                
+                // Start evaluation (this runs novelty -> financial)
+                const data = await evaluateProposal(proposalId, proposalText, proposalChunks, metadata, null, "applicant");
+                
+                // Mark all statuses as complete (evaluation is done)
+                updateStatusMessage('Checking novelty...', true);
+                updateStatusMessage('Searching web...', true);
+                updateStatusMessage('Checking financial...', true);
+                
+                // Wait a moment then hide status and show results
+                setTimeout(() => {
+                    hideEvaluationStatus();
+                    
+                    const displayFn = window.displayApplicantResults || displayApplicantResults;
+                    if (typeof displayFn === 'function') {
+                        displayFn(data);
+                        const resultDiv = document.getElementById('evaluateResult');
+                        if (resultDiv && !resultDiv.querySelector('.evaluation-results')) {
+                            resultDiv.innerHTML = '';
+                        }
+                        resultDiv.style.display = 'block';
+                    } else {
+                        showResult('evaluateResult', 'Error: Display function not available. Please refresh the page.', true);
+                    }
+                }, 1000);
+                
+            } catch (error) {
+                hideEvaluationStatus();
+                showResult('evaluateResult', `Error: ${error.message}`, true);
+                console.error('Evaluation error:', error);
+            }
+        }
+    </script>
+</body>
+</html>

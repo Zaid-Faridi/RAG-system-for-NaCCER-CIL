@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step 3: Evaluate Proposal - Proposal Evaluation System</title>
+    <link rel="stylesheet" href="/static/css/shared.css">
+    <link rel="stylesheet" href="/static/css/evaluation.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Step 3: Evaluate Proposal</h1>
+            <p>Run comprehensive evaluation based on S&T-FIRST criteria</p>
+            <p style="font-size: 0.9em; margin-top: 10px; color: #666;">
+                Technical Feasibility (15%) | Potential Impact (15%) | Novelty (15%)<br>
+                Commercialization Strategy (40%) | Team (15%)
+            </p>
+        </div>
+        
+        <div class="nav">
+                <a href="/">Home</a>
+                <a href="parse.html">Parse</a>
+                <a href="approve.html">Approve</a>
+                <a href="evaluate.html" class="active">Evaluate</a>
+        </div>
+        
+        <div class="card">
+            <h2>Run S&T-FIRST Evaluation</h2>
+            <p style="color: #666; margin-bottom: 20px;">
+                The evaluation follows S&T-FIRST criteria with weighted scoring. 
+                Commercialization Strategy has the highest weightage (40%).
+            </p>
+            <div class="form-group">
+                <label>Proposal ID:</label>
+                <input type="text" id="proposalId" placeholder="Enter proposal ID">
+            </div>
+            <div class="form-group">
+                <label>Proposal Text (Sample):</label>
+                <textarea id="proposalText" placeholder="Enter proposal text or leave empty to use sample...">This is a sample proposal for testing the evaluation system. It includes technical details, budget information, and compliance requirements.</textarea>
+            </div>
+            <button onclick="runEvaluation()">Run Evaluation</button>
+            <div id="evaluateResult" class="result"></div>
+        </div>
+        
+        <!-- Evaluation Results Display -->
+        <div id="evaluationResults" style="display: none;"></div>
+    </div>
+    
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/evaluation-display.js" onerror="console.error('Failed to load evaluation-display.js')"></script>
+    <script>
+        // Verify scripts loaded
+        window.addEventListener('load', function() {
+            if (typeof displayEvaluationResults === 'undefined') {
+                console.error('displayEvaluationResults is not defined. Script may not have loaded correctly.');
+            }
+        });
+        window.onload = function() {
+            // Check for doc_id in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const docId = urlParams.get('doc_id');
+            
+            // Check session storage
+            const sessionDocId = getCurrentDocId();
+            
+            const proposalId = docId || sessionDocId || '';
+            if (proposalId) {
+                document.getElementById('proposalId').value = proposalId;
+            }
+        };
+        
+        async function runEvaluation() {
+            const proposalId = document.getElementById('proposalId').value;
+            const proposalText = document.getElementById('proposalText').value;
+            
+            if (!proposalId) {
+                showResult('evaluateResult', 'Please enter a proposal ID', true);
+                return;
+            }
+            
+            if (!proposalText) {
+                showResult('evaluateResult', 'Please enter proposal text', true);
+                return;
+            }
+            
+            const button = event.target;
+            showLoading(button, 'Evaluating...');
+            
+            try {
+                const proposalChunks = [{
+                    content: proposalText.substring(0, 500),
+                    metadata: { chunk_index: 0 }
+                }];
+                
+                const metadata = {
+                    user_id: 'test-user',
+                    file_name: 'test-proposal.pdf',
+                    file_hash: null
+                };
+                
+                const data = await evaluateProposal(proposalId, proposalText, proposalChunks, metadata, null);
+                
+                // Display evaluation results
+                if (typeof displayEvaluationResults === 'function') {
+                    displayEvaluationResults(data);
+                } else {
+                    console.error('displayEvaluationResults function not found. Check if evaluation-display.js is loaded.');
+                    showResult('evaluateResult', 'Error: displayEvaluationResults function not available. Please refresh the page.', true);
+                    return;
+                }
+                
+                showResult('evaluateResult', {
+                    message: 'Evaluation completed successfully!',
+                    final_score: data.final_score,
+                    recommendation: data.recommendation
+                });
+            } catch (error) {
+                showResult('evaluateResult', `Error: ${error.message}`, true);
+            } finally {
+                hideLoading(button, 'Run Evaluation');
+            }
+        }
+    </script>
+</body>
+</html>
+

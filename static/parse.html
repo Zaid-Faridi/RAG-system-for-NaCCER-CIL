@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step 1: Parse Document - Proposal Evaluation System</title>
+    <link rel="stylesheet" href="/static/css/shared.css">
+    <style>
+        .stats-summary {
+            margin: 20px 0;
+        }
+        
+        /* Split view styles */
+        .parser-output-container {
+            position: relative;
+        }
+        
+        .parser-output-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }
+        
+        .view-pdf-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.95em;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .view-pdf-btn:hover {
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .view-pdf-btn.active {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        
+        .parser-output-content {
+            display: flex;
+            flex-direction: row;
+            gap: 0;
+            min-height: 600px;
+        }
+        
+        .parser-output-content.split-view {
+            display: flex;
+        }
+        
+        .pdf-viewer-container {
+            flex: 0 0 50%;
+            width: 50%;
+            border-left: 2px solid #eee;
+            overflow-y: auto;
+            background: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px;
+            min-width: 0;
+        }
+        
+        .pdf-viewer-header {
+            padding: 15px 20px;
+            background: white;
+            border-bottom: 2px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            flex-shrink: 0;
+        }
+        
+        .pdf-viewer-iframe {
+            flex: 1;
+            width: 100%;
+            border: none;
+            background: white;
+            min-height: 0;
+        }
+        
+        .pdf-viewer-iframe[type="application/pdf"] {
+            height: 100%;
+        }
+        
+        .sections-container {
+            flex: 0 0 50%;
+            width: 50%;
+            overflow-y: auto;
+            padding: 20px;
+            min-width: 0;
+        }
+        
+        .parser-output-content:not(.split-view) .sections-container {
+            width: 100% !important;
+            flex: none !important;
+        }
+        
+        .section-item.clickable {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .section-item.clickable:hover {
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .section-item.clickable.active {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Step 1: Document Parsing</h1>
+            <p>Upload and parse your PDF document</p>
+        </div>
+        
+        <div class="nav">
+                <a href="/">Home</a>
+                <a href="parse.html" class="active">Parse</a>
+                <a href="approve.html">Approve</a>
+                <a href="evaluate.html">Evaluate</a>
+        </div>
+        
+        <div class="card">
+            <h2>Upload & Parse Document</h2>
+            <div class="form-group">
+                <label>File Path (Local):</label>
+                <input type="text" id="filePath" placeholder="E:/path/to/proposal.pdf" value="rds1.pdf">
+            </div>
+            <div class="form-group">
+                <label>File Name:</label>
+                <input type="text" id="fileName" placeholder="proposal.pdf" value="proposal.pdf">
+            </div>
+            <div class="form-group">
+                <label>Project ID (Optional):</label>
+                <input type="text" id="projectId" placeholder="project-123">
+            </div>
+            <button onclick="handleUpload()">Upload & Parse Document</button>
+            <div id="uploadResult" class="result"></div>
+        </div>
+        
+        <!-- Parser Output Display -->
+        <div id="parserOutputSection" class="card" style="display: none;">
+            <div class="parser-output-header">
+                <h2 style="margin: 0;">Parsed Document Sections</h2>
+                <button id="viewPdfBtn" class="view-pdf-btn" onclick="togglePdfView()">
+                    <span>📄</span>
+                    <span id="viewPdfBtnText">View PDF</span>
+                </button>
+            </div>
+            <div id="statsSummary" class="stats-summary"></div>
+            <div id="parserOutputContent" class="parser-output-content">
+                <div id="parserOutputSections" class="sections-container"></div>
+            </div>
+            <div style="margin-top: 20px; text-align: center;">
+                <button onclick="proceedToApplicantDashboard()" class="btn-approve" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 12px 24px; border: none; border-radius: 5px; cursor: pointer; font-size: 1em;">
+                    ← Back to Applicant Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/parser-display.js"></script>
+    <script>
+        async function handleUpload() {
+            const filePath = document.getElementById('filePath').value;
+            const fileName = document.getElementById('fileName').value || 'proposal.pdf';
+            const projectId = document.getElementById('projectId').value || null;
+            const button = event.target;
+            
+            if (!filePath) {
+                showResult('uploadResult', 'Please enter a file path', true);
+                return;
+            }
+            
+            showLoading(button, 'Uploading & Parsing...');
+            
+            try {
+                const result = await uploadAndParse(filePath, fileName, projectId);
+                
+                // Store doc_id for next steps
+                setCurrentDocId(result.doc_id);
+                
+                // Show parser output for review (no auto-approval in manual submission flow)
+                if (result.status === 'pending_submission' || result.status === 'pending_approval' || result.status === 'approved') {
+                    // Fetch and display parser output
+                    await displayParserOutput(result.doc_id);
+                    
+                    const sectionsMsg = result.all_sections_present
+                        ? `All ${result.sections_found} sections found! Ready for submission.`
+                        : result.sections_found 
+                            ? `Found ${result.sections_found} sections (21 expected).`
+                            : 'Parsing completed.';
+                    
+                    showResult('uploadResult', {
+                        message: `Document parsed successfully! ${sectionsMsg} You can review it above and submit when ready.`,
+                        doc_id: result.doc_id,
+                        status: result.status,
+                        sections_found: result.sections_found
+                    });
+                } else {
+                    showResult('uploadResult', result, true);
+                }
+            } catch (error) {
+                showResult('uploadResult', `Error: ${error.message}`, true);
+            } finally {
+                hideLoading(button, 'Upload & Parse Document');
+            }
+        }
+        
+        let pdfViewActive = false;
+        let currentDocId = null;
+        let pdfIframe = null;
+        let currentSections = [];
+        
+        async function displayParserOutput(docId) {
+            try {
+                // Reset PDF view state
+                pdfViewActive = false;
+                currentDocId = docId;
+                const contentDiv = document.getElementById('parserOutputContent');
+                contentDiv.classList.remove('split-view');
+                const btn = document.getElementById('viewPdfBtn');
+                if (btn) {
+                    btn.classList.remove('active');
+                    document.getElementById('viewPdfBtnText').textContent = 'View PDF';
+                }
+                
+                // Try new endpoint first, fallback to old one
+                let parserData;
+                try {
+                    // Try new endpoint from upload route
+                    if (typeof getParsedDocument === 'function') {
+                        parserData = await getParsedDocument(docId);
+                    } else if (typeof window !== 'undefined' && typeof window.getParsedDocument === 'function') {
+                        parserData = await window.getParsedDocument(docId);
+                    } else {
+                        // Fallback: direct API call
+                        const API_BASE = window.API_BASE || 'http://localhost:8000';
+                        const response = await fetch(`${API_BASE}/api/v1/proposals/parsed-document/${docId}`, {
+                            method: 'GET',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': 'Bearer test-token'
+                            }
+                        });
+                        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                        parserData = await response.json();
+                    }
+                } catch (e) {
+                    // Fallback to old endpoint
+                    parserData = await getParserOutput(docId);
+                }
+                
+                const parserOutput = parserData.parser_output || parserData;
+                currentSections = parserOutput.sections || [];
+                
+                // Display stats
+                if (parserOutput.metadata) {
+                    displayStats(parserOutput.metadata);
+                }
+                
+                // Display sections
+                displaySectionsWithPdfNavigation(currentSections);
+                
+                // Show the output section
+                document.getElementById('parserOutputSection').style.display = 'block';
+            } catch (error) {
+                console.error('Error displaying parser output:', error);
+                showResult('uploadResult', `Error loading parser output: ${error.message}`, true);
+            }
+        }
+        
+        function displaySectionsWithPdfNavigation(sections) {
+            const container = document.getElementById('parserOutputSections');
+            if (!sections || sections.length === 0) {
+                container.innerHTML = '<p>No sections found in the parsed document.</p>';
+                return;
+            }
+            
+            container.innerHTML = sections.map((section, index) => {
+                return createSectionHTML(section, index);
+            }).join('');
+            
+            // Add click handlers for expand/collapse and PDF navigation
+            container.querySelectorAll('.section-item').forEach((item, index) => {
+                const section = sections[index];
+                if (section) {
+                    // Make section clickable for PDF navigation
+                    item.classList.add('clickable');
+                    item.setAttribute('data-start-page', section.start_page || '');
+                    item.setAttribute('data-end-page', section.end_page || '');
+                    
+                    item.addEventListener('click', function(e) {
+                        if (e.target.tagName !== 'BUTTON' && !e.target.closest('button')) {
+                            // Toggle expand/collapse
+                            this.classList.toggle('expanded');
+                            
+                            // Navigate to PDF page if PDF view is active
+                            if (pdfViewActive) {
+                                const startPage = section.start_page;
+                                console.log('Section clicked, start_page:', startPage, 'type:', typeof startPage);
+                                
+                                // Handle different page number formats
+                                let pageNum = null;
+                                if (startPage !== null && startPage !== undefined && startPage !== 'N/A') {
+                                    if (typeof startPage === 'number') {
+                                        pageNum = startPage;
+                                    } else if (typeof startPage === 'string') {
+                                        const parsed = parseInt(startPage);
+                                        if (!isNaN(parsed)) {
+                                            pageNum = parsed;
+                                        }
+                                    }
+                                }
+                                
+                                if (pageNum && pageNum > 0) {
+                                    console.log('Navigating to page:', pageNum);
+                                    navigateToPdfPage(pageNum);
+                                    // Highlight active section
+                                    container.querySelectorAll('.section-item').forEach(s => s.classList.remove('active'));
+                                    this.classList.add('active');
+                                } else {
+                                    console.warn('Invalid page number:', startPage);
+                                }
+                            }
+                        }
+                    });
+                }
+            });
+        }
+        
+        function togglePdfView() {
+            const content = document.getElementById('parserOutputContent');
+            const btn = document.getElementById('viewPdfBtn');
+            const btnText = document.getElementById('viewPdfBtnText');
+            const stats = document.getElementById('statsSummary');
+            const sectionsContainer = document.getElementById('parserOutputSections');
+            
+            if (!pdfViewActive) {
+                // Activate split view
+                pdfViewActive = true;
+                content.classList.add('split-view');
+                btn.classList.add('active');
+                btnText.textContent = 'Hide PDF';
+                
+                // Hide stats in split view
+                if (stats) stats.style.display = 'none';
+                
+                // Create PDF viewer container
+                if (!document.getElementById('pdfViewerContainer')) {
+                    const pdfContainer = document.createElement('div');
+                    pdfContainer.id = 'pdfViewerContainer';
+                    pdfContainer.className = 'pdf-viewer-container';
+                    pdfContainer.innerHTML = `
+                        <div class="pdf-viewer-header">
+                            <h3 style="margin: 0; color: #667eea;">PDF Document</h3>
+                            <div style="font-size: 0.9em; color: #666;">
+                                <span>Click on a section to jump to its page</span>
+                            </div>
+                        </div>
+                        <iframe id="pdfIframe" class="pdf-viewer-iframe" src=""></iframe>
+                    `;
+                    // Insert PDF container after sections container (sections on left, PDF on right)
+                    content.appendChild(pdfContainer);
+                }
+                
+                // Load PDF (async, no need to await)
+                loadPdfInViewer().catch(error => {
+                    console.error('Failed to load PDF:', error);
+                });
+            } else {
+                // Deactivate split view
+                pdfViewActive = false;
+                content.classList.remove('split-view');
+                btn.classList.remove('active');
+                btnText.textContent = 'View PDF';
+                
+                // Show stats
+                if (stats) stats.style.display = 'block';
+                
+                // Remove PDF viewer
+                const pdfContainer = document.getElementById('pdfViewerContainer');
+                if (pdfContainer) {
+                    // Clean up blob URL if it exists
+                    const iframe = document.getElementById('pdfIframe');
+                    if (iframe && iframe.src && iframe.src.startsWith('blob:')) {
+                        URL.revokeObjectURL(iframe.src.split('#')[0]);
+                    }
+                    pdfContainer.remove();
+                }
+            }
+        }
+        
+        async function loadPdfInViewer() {
+            if (!currentDocId) {
+                console.error('No doc_id available to load PDF');
+                return;
+            }
+            
+            const iframe = document.getElementById('pdfIframe');
+            if (!iframe) return;
+            
+            // Show loading state
+            iframe.style.display = 'none';
+            const loadingDiv = document.createElement('div');
+            loadingDiv.id = 'pdfLoadingDiv';
+            loadingDiv.style.cssText = 'display: flex; align-items: center; justify-content: center; height: 100%; flex-direction: column; gap: 15px;';
+            loadingDiv.innerHTML = `
+                <div style="display: inline-block; width: 40px; height: 40px; border: 4px solid #667eea; border-top-color: transparent; border-radius: 50%; animation: spin 1s linear infinite;"></div>
+                <div style="color: #666; font-size: 1.1em;">Loading PDF...</div>
+            `;
+            iframe.parentElement.appendChild(loadingDiv);
+            
+            try {
+                const API_BASE = window.API_BASE || 'http://localhost:8000';
+                const AUTH_TOKEN = window.AUTH_TOKEN || 'Bearer test-token';
+                const pdfUrl = `${API_BASE}/api/v1/proposals/pdf/${currentDocId}`;
+                
+                // Fetch PDF as blob with authentication
+                const response = await fetch(pdfUrl, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': AUTH_TOKEN
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Failed to load PDF: ${response.status} ${response.statusText}`);
+                }
+                
+                // Create blob URL
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                
+                // Set iframe source to blob URL
+                iframe.src = blobUrl + '#page=1';
+                pdfIframe = iframe;
+                
+                // Show iframe and hide loading
+                loadingDiv.remove();
+                iframe.style.display = 'block';
+            } catch (error) {
+                console.error('Error loading PDF:', error);
+                loadingDiv.innerHTML = `
+                    <div style="color: #dc3545; font-size: 1.1em; text-align: center; padding: 20px;">
+                        <strong>Error loading PDF</strong><br>
+                        <span style="font-size: 0.9em;">${error.message}</span>
+                    </div>
+                `;
+            }
+        }
+        
+        function navigateToPdfPage(pageNumber) {
+            if (!pdfIframe) {
+                console.error('PDF iframe not found');
+                return;
+            }
+            
+            console.log('navigateToPdfPage called with page:', pageNumber);
+            
+            // Get current blob URL (remove any existing page fragment)
+            const currentSrc = pdfIframe.src;
+            const baseUrl = currentSrc.split('#')[0];
+            
+            // Method 1: Try PDF.js viewer API first (if available)
+            try {
+                const viewerWindow = pdfIframe.contentWindow;
+                if (viewerWindow) {
+                    // Check immediately
+                    if (viewerWindow.PDFViewerApplication) {
+                        console.log('Using PDF.js API to navigate to page:', pageNumber);
+                        viewerWindow.PDFViewerApplication.page = pageNumber;
+                        return;
+                    }
+                    
+                    // Wait a bit and try again
+                    setTimeout(() => {
+                        try {
+                            if (viewerWindow.PDFViewerApplication) {
+                                console.log('Using PDF.js API (delayed) to navigate to page:', pageNumber);
+                                viewerWindow.PDFViewerApplication.page = pageNumber;
+                                return;
+                            }
+                        } catch (e) {
+                            console.log('PDF.js API not available, trying URL fragment');
+                        }
+                    }, 200);
+                }
+            } catch (e) {
+                console.log('Cannot access iframe content (cross-origin), using URL fragment');
+            }
+            
+            // Method 2: Force reload with URL fragment
+            // Use #page=N format which works with most PDF viewers
+            const newUrl = baseUrl + `#page=${pageNumber}`;
+            console.log('Setting iframe src to:', newUrl);
+            
+            // Force reload by setting src
+            pdfIframe.src = '';
+            setTimeout(() => {
+                pdfIframe.src = newUrl;
+                
+                // After reload, try PDF.js again
+                pdfIframe.onload = function() {
+                    console.log('PDF iframe reloaded, trying PDF.js API');
+                    setTimeout(() => {
+                        try {
+                            const viewerWindow = pdfIframe.contentWindow;
+                            if (viewerWindow && viewerWindow.PDFViewerApplication) {
+                                console.log('PDF.js available after reload, setting page to:', pageNumber);
+                                viewerWindow.PDFViewerApplication.page = pageNumber;
+                            } else {
+                                console.log('PDF.js not available, relying on URL fragment');
+                            }
+                        } catch (e) {
+                            console.log('Cannot access PDF.js after reload:', e);
+                        }
+                    }, 500);
+                };
+            }, 50);
+        }
+        
+        function displayStats(metadata) {
+            const statsEl = document.getElementById('statsSummary');
+            if (!metadata) return;
+            
+            statsEl.innerHTML = `
+                <div class="stat-item">
+                    <div class="label">Total Pages</div>
+                    <div class="value">${metadata.total_pages || 0}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">Total Sections</div>
+                    <div class="value">${metadata.total_sections || 0}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">Total Tables</div>
+                    <div class="value">${metadata.total_tables || 0}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">Total Images</div>
+                    <div class="value">${metadata.total_images || 0}</div>
+                </div>
+            `;
+        }
+        
+        function proceedToApplicantDashboard() {
+            const docId = getCurrentDocId();
+            if (docId) {
+                window.location.href = `applicant-dashboard.html?doc_id=${docId}`;
+            } else {
+                window.location.href = `applicant-dashboard.html`;
+            }
+        }
+        
+        // Check if doc_id is in URL (if coming from another page)
+        window.onload = function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const docId = urlParams.get('doc_id');
+            if (docId) {
+                setCurrentDocId(docId);
+                displayParserOutput(docId);
+            }
+        };
+    </script>
+</body>
+</html>
+

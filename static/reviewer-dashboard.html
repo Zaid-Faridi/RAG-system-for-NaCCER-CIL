@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reviewer Dashboard - Proposal Evaluation System</title>
+    <link rel="stylesheet" href="/static/css/shared.css">
+    <link rel="stylesheet" href="/static/css/evaluation.css">
+    <style>
+        :root {
+            --accent: #f97316;
+            --accent-2: #fb923c;
+            --accent-dark: #ea580c;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 18px rgba(249, 115, 22, 0.25);
+        }
+
+        .header h1 {
+            color: #ffffff;
+        }
+
+        .header p {
+            color: #ffedd5;
+        }
+
+        .proposals-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .proposals-table th,
+        .proposals-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .proposals-table th {
+            background: #f8f9fa;
+            font-weight: normal;
+            position: sticky;
+            top: 0;
+        }
+        
+        .proposals-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.7em;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .status-pending_approval { background: #fff3cd; color: #856404; }
+        .status-approved { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+        .status-ongoing { background: #cfe2ff; color: #084298; }
+        .status-completed { background: #d1e7dd; color: #0f5132; }
+        .status-pending_submission { background: #e2e3e5; color: #41464b; }
+        
+        .score-indicator {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        .score-high { background: #d4edda; color: #155724; } /* 80-100% */
+        .score-medium { background: #fff3cd; color: #856404; } /* 50-79% */
+        .score-low { background: #f8d7da; color: #721c24; } /* 0-49% */
+        
+        .filter-controls {
+            display: flex;
+            gap: 14px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .filter-left {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .filter-controls select,
+        .filter-controls input {
+            padding: 10px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 0.9em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: white;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .filter-controls select {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 16px 16px;
+            padding-right: 40px;
+        }
+        
+        .filter-controls select:hover,
+        .filter-controls input:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
+            transform: translateY(-1px);
+        }
+        
+        .filter-controls select:hover {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f97316' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        }
+        
+        .filter-controls select:focus,
+        .filter-controls input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.15), 0 4px 12px rgba(249, 115, 22, 0.15);
+        }
+        
+        .filter-controls select:focus {
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f97316' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        }
+        
+        .filter-controls label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 6px;
+            display: block;
+            font-size: 0.9em;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .action-btn {
+            padding: 6px 10px;
+            border: 2px solid var(--accent);
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 0.85em;
+            background: #fff;
+            color: var(--accent);
+            box-shadow: none;
+            transition: transform 0.1s, box-shadow 0.1s, background 0.1s;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-1px);
+            background: #fff7ed;
+            box-shadow: 0 4px 10px rgba(249, 115, 22, 0.18);
+        }
+        
+        .status-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 10000;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transition: opacity 0.3s ease, backdrop-filter 0.3s ease;
+        }
+        
+        .status-modal.active {
+            display: flex;
+            opacity: 1;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px) scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .status-modal-content {
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 0;
+            border-radius: 20px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.1);
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            transform-origin: center;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .status-modal-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 20px;
+            padding: 2px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 50%, #667eea 100%);
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            z-index: -1;
+        }
+        
+        .status-modal-header {
+            padding: 30px 40px 20px 40px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.05) 0%, rgba(102, 126, 234, 0.05) 100%);
+        }
+        
+        .status-modal-header h2 {
+            margin: 0;
+            color: #333;
+            font-size: 1.8em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .status-modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #999;
+            cursor: pointer;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            padding: 0;
+            line-height: 1;
+        }
+        
+        .status-modal-close:hover {
+            background: rgba(249, 115, 22, 0.1);
+            color: var(--accent);
+            transform: rotate(90deg);
+        }
+        
+        .status-modal-body {
+            padding: 30px 40px;
+            overflow-y: auto;
+            flex: 1;
+        }
+        
+        .status-modal-footer {
+            padding: 20px 40px 30px 40px;
+            border-top: 2px solid #f0f0f0;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.02) 0%, rgba(102, 126, 234, 0.02) 100%);
+        }
+        
+        .status-modal-body .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .status-modal-body .form-group:last-child {
+            margin-bottom: 0;
+        }
+        
+        .status-modal-body .form-group label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+        }
+        
+        .status-modal-content input[readonly],
+        .status-modal-content select,
+        .status-modal-content textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            box-sizing: border-box;
+        }
+        
+        .status-modal-content input[readonly] {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            cursor: not-allowed;
+            color: #666;
+        }
+        
+        .status-modal-content select {
+            background: white;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 18px 18px;
+            padding-right: 45px;
+            position: relative;
+        }
+        
+        .status-modal-content select:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f97316' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        }
+        
+        .status-modal-content select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.15);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f97316' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        }
+        
+        .reviewer-reasoning {
+            width: 100%;
+            min-height: 150px;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-family: inherit;
+            resize: vertical;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+        
+        .reviewer-reasoning:hover {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+        }
+        
+        .reviewer-reasoning:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.15);
+        }
+        
+        .status-modal-content button {
+            transition: all 0.3s ease;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .status-modal-content button::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+        
+        .status-modal-content button:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+        
+        .status-modal-content button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(249, 115, 22, 0.35);
+        }
+        
+        .status-modal-content button:active {
+            transform: translateY(0);
+        }
+        
+        /* Enhanced Status Dropdown Styling */
+        #modalStatus {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 12px 45px 12px 16px;
+            font-size: 0.95em;
+            font-weight: 500;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            background-size: 18px 18px;
+        }
+        
+        #modalStatus:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
+            transform: translateY(-1px);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f97316' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        }
+        
+        #modalStatus:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.2), 0 4px 12px rgba(249, 115, 22, 0.15);
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23f97316' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        }
+        
+        #modalStatus option {
+            padding: 12px;
+            font-weight: 500;
+        }
+        
+        #modalStatus option[value="approved"] {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        #modalStatus option[value="rejected"] {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        #modalStatus option[value="ongoing"] {
+            background: #cfe2ff;
+            color: #084298;
+        }
+        
+        #modalStatus option[value="completed"] {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+        
+        #modalStatus option[value="pending_approval"] {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        /* Export Option Labels */
+        .export-option-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            cursor: pointer;
+            padding: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .export-option-label::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.05) 0%, rgba(102, 126, 234, 0.05) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .export-option-label:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .export-option-label:hover::before {
+            opacity: 1;
+        }
+        
+        .export-option-label input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            margin-top: 2px;
+            flex-shrink: 0;
+            accent-color: var(--accent);
+        }
+        
+        .export-option-label input[type="checkbox"]:checked {
+            filter: drop-shadow(0 2px 4px rgba(249, 115, 22, 0.3));
+        }
+        
+        .export-option-content {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .export-format-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: white;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .export-format-label:hover {
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
+            transform: translateY(-1px);
+            background: linear-gradient(135deg, rgba(249, 115, 22, 0.05) 0%, rgba(102, 126, 234, 0.05) 100%);
+        }
+        
+        .export-format-label input[type="radio"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--accent);
+        }
+        
+        .export-format-label input[type="radio"]:checked {
+            filter: drop-shadow(0 2px 4px rgba(249, 115, 22, 0.3));
+        }
+        
+        .export-format-label input[type="radio"]:checked + span {
+            color: var(--accent);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Reviewer Dashboard</h1>
+            <p>Comprehensive proposal review and management</p>
+           
+        </div>
+        
+        
+        <!-- Proposals List Section -->
+        <div class="card">
+            <h2>Proposals in Review</h2>
+            
+            <!-- Filters and Controls -->
+            <div class="filter-controls">
+                <div class="filter-left">
+                <div>
+                    <label>Filter by Status:</label>
+                    <select id="statusFilter" onchange="loadProposals()">
+                        <option value="">All Statuses</option>
+                        <option value="pending_submission">Pending Submission</option>
+                        <option value="pending_approval" selected>Pending Approval (Review)</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="ongoing">Ongoing</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Sort by:</label>
+                    <select id="sortBy" onchange="loadProposals()">
+                        <option value="final_score">Final Score</option>
+                        <option value="novelty_score">Novelty Score</option>
+                        <option value="commercialization_score">Commercialization Score</option>
+                        <option value="created_at">Created Date</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Order:</label>
+                    <select id="sortOrder" onchange="loadProposals()">
+                        <option value="desc">Descending</option>
+                        <option value="asc">Ascending</option>
+                    </select>
+                </div>
+                </div>
+                <div class="filter-actions">
+                    <button onclick="loadProposals()" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); color: white; padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; box-shadow: 0 4px 10px rgba(249, 115, 22, 0.25);">
+                        Refresh
+                </button>
+                    <button onclick="window.location.href='overview-dashboard.html'" style="background: linear-gradient(white, white) padding-box, linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%) border-box; color: var(--accent); padding: 8px 18px; border: 2px solid transparent; border-radius: 999px; cursor: pointer; box-shadow: 0 4px 10px rgba(249, 115, 22, 0.15); font-weight: 700;">
+                        Overview
+                </button>
+                </div>
+            </div>
+            
+            <div id="proposalsList"></div>
+        </div>
+        
+        <!-- Individual Evaluation Section (for viewing full evaluation) -->
+        <div class="card" id="evaluationCard" style="display: none;">
+            <h2>Evaluation Details</h2>
+            <div id="evaluationResults"></div>
+        </div>
+    </div>
+    
+    <!-- Status Update Modal -->
+    <div id="statusModal" class="status-modal">
+        <div class="status-modal-content">
+            <div class="status-modal-header">
+                <h2>Update Proposal Status</h2>
+                <button class="status-modal-close" onclick="closeStatusModal()" title="Close">×</button>
+            </div>
+            <div class="status-modal-body">
+                <div class="form-group">
+                    <label>Proposal ID:</label>
+                    <input type="text" id="modalDocId" readonly>
+                </div>
+                <div class="form-group">
+                    <label>New Status:</label>
+                    <select id="modalStatus">
+                        <option value="approved">✓ Approved</option>
+                        <option value="rejected">✗ Rejected</option>
+                        <option value="ongoing">⟳ Ongoing</option>
+                        <option value="completed">✓ Completed</option>
+                        <option value="pending_approval">⏳ Pending Approval</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Reviewer Reasoning <span style="color: #dc3545; font-weight: 700;">*</span> <span style="font-size: 0.85em; color: #666; font-weight: normal;">(Required for Approved/Rejected)</span>:</label>
+                    <textarea id="modalReasoning" class="reviewer-reasoning" placeholder="Enter your reasoning for this decision..."></textarea>
+                </div>
+            </div>
+            <div class="status-modal-footer">
+                <button onclick="closeStatusModal()" style="background: #6c757d; color: white; padding: 12px 24px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.3s ease;">
+                    Cancel
+                </button>
+                <button onclick="saveStatusUpdate()" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); color: white; padding: 12px 24px; border: none; border-radius: 10px; cursor: pointer; box-shadow: 0 4px 10px rgba(249, 115, 22, 0.25); font-weight: 600; position: relative; overflow: hidden;">
+                    <span style="position: relative; z-index: 1;">Save Status</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Export Options Modal -->
+    <div id="exportModal" class="status-modal">
+        <div class="status-modal-content">
+            <div class="status-modal-header">
+                <h2>Export Proposal</h2>
+                <button class="status-modal-close" onclick="closeExportModal()" title="Close">×</button>
+            </div>
+            <div class="status-modal-body">
+                <div class="form-group">
+                    <label>Proposal ID:</label>
+                    <input type="text" id="exportModalDocId" readonly>
+                </div>
+                
+                <!-- Download Options Section -->
+                <div class="form-group" style="margin-top: 30px;">
+                    <label style="font-weight: 600; margin-bottom: 15px; display: block; font-size: 1.05em; color: #333;">Download Options:</label>
+                    <div style="display: flex; flex-direction: column; gap: 16px;">
+                        <!-- Original PDF Download -->
+                        <div style="background: linear-gradient(135deg, rgba(249, 115, 22, 0.1) 0%, rgba(249, 115, 22, 0.05) 100%); padding: 20px; border-radius: 12px; border: 2px solid rgba(249, 115, 22, 0.2);">
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-weight: 600; color: #333; margin-bottom: 6px; font-size: 1.05em;">Original PDF</div>
+                                <div style="font-size: 0.9em; color: #666; line-height: 1.5;">Download the original proposal PDF document that was submitted for evaluation.</div>
+                            </div>
+                            <button onclick="downloadOriginalPdfFromModal()" style="width: 100%; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); color: white; padding: 14px 24px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 1em; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); transition: all 0.3s ease; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.4)'" onmouseout="this.style.transform=''; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.3)'">
+                                <span style="position: relative; z-index: 1;">Download Original PDF</span>
+                            </button>
+                        </div>
+                        
+                        <!-- Evaluation PDF Download -->
+                        <div style="background: linear-gradient(135deg, rgba(249, 115, 22, 0.1) 0%, rgba(249, 115, 22, 0.05) 100%); padding: 20px; border-radius: 12px; border: 2px solid rgba(249, 115, 22, 0.2);">
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-weight: 600; color: #333; margin-bottom: 6px; font-size: 1.05em;">Evaluation Results PDF</div>
+                                <div style="font-size: 0.9em; color: #666; line-height: 1.5;">Download a formatted PDF. Choose full evaluation or a concise summary (scores + key stats only).</div>
+                            </div>
+                            <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                                <button onclick="downloadEvaluationPdfFromModal()" style="flex: 1 1 220px; background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); color: white; padding: 14px 20px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 1em; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3); transition: all 0.3s ease; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.4)'" onmouseout="this.style.transform=''; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.3)'">
+                                    <span style="position: relative; z-index: 1;">Export Full PDF</span>
+                                </button>
+                                <button onclick="downloadEvaluationSummaryFromModal()" style="flex: 1 1 220px; background: white; color: var(--accent); padding: 14px 20px; border: 2px solid var(--accent); border-radius: 10px; cursor: pointer; font-weight: 700; font-size: 1em; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15); transition: all 0.3s ease; position: relative; overflow: hidden;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(249, 115, 22, 0.25)'" onmouseout="this.style.transform=''; this.style.boxShadow='0 4px 12px rgba(249, 115, 22, 0.15)'">
+                                    <span style="position: relative; z-index: 1;">Export Summary PDF</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/applicant-display.js"></script> <!-- Load first to reuse novelty/financial display functions -->
+    <script src="/static/js/evaluation-display.js"></script>
+    <script src="/static/js/reviewer-dashboard.js"></script>
+    <script>
+        // Verify displayEvaluationResults is loaded
+        console.log('After loading scripts - displayEvaluationResults available:', typeof displayEvaluationResults);
+        console.log('After loading scripts - window.displayEvaluationResults available:', typeof window.displayEvaluationResults);
+        
+        // Fallback: if displayEvaluationResults is not available, try to load it
+        if (typeof displayEvaluationResults === 'undefined' && typeof window.displayEvaluationResults === 'undefined') {
+            console.error('WARNING: displayEvaluationResults not found after script load');
+        }
+    </script>
+    <script>
+        let currentProposals = [];
+        
+        // Load proposals on page load
+        window.onload = function() {
+            loadProposals();
+        };
+        
+        // Load proposals list
+        async function loadProposals() {
+            const status = document.getElementById('statusFilter').value;
+            const sortBy = document.getElementById('sortBy').value;
+            const sortOrder = document.getElementById('sortOrder').value;
+            
+            const listDiv = document.getElementById('proposalsList');
+            listDiv.innerHTML = '<p>Loading proposals...</p>';
+            
+            try {
+                const response = await listProposals(status, sortBy, sortOrder, 100, 0);
+                currentProposals = response.proposals || [];
+                
+                if (currentProposals.length === 0) {
+                    listDiv.innerHTML = '<p style="color: #666; text-align: center; padding: 40px;">No proposals found.</p>';
+                    return;
+                }
+                
+                // Build table
+                let tableHTML = `
+                    <table class="proposals-table">
+                        <thead>
+                            <tr>
+                                <th>Sub ID</th>
+                                <th>Status</th>
+                                <th>Final Score</th>
+                                <th>Novelty</th>
+                                <th>Commercialization</th>
+                                <th>Financial</th>
+                                <th>Technical</th>
+                                <th>Impact</th>
+                                <th>Team</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                `;
+                
+                currentProposals.forEach(proposal => {
+                    const finalScore = proposal.final_score || 0;
+                    const noveltyScore = proposal.novelty_score || 0;
+                    const commercializationScore = proposal.commercialization_score || 0;
+                    const financialScore = proposal.financial_score || 0;
+                    const technicalScore = proposal.technical_score || 0;
+                    const impactScore = proposal.impact_score || 0;
+                    const teamScore = proposal.team_score || 0;
+                    
+                    // Color-coded score indicators
+                    const scoreClass = (score) => {
+                        if (score >= 0.8) return 'score-high';
+                        if (score >= 0.5) return 'score-medium';
+                        return 'score-low';
+                    };
+                    
+                    const formatScore = (score) => {
+                        if (score === null || score === undefined) return 'N/A';
+                        return (score * 100).toFixed(1) + '%';
+                    };
+                    
+                    const formatDate = (dateStr) => {
+                        if (!dateStr) return 'N/A';
+                        try {
+                            return new Date(dateStr).toLocaleDateString();
+                        } catch {
+                            return dateStr;
+                        }
+                    };
+                    
+                    tableHTML += `
+                        <tr>
+                            <td>${proposal.submission_id ? `<strong style="color: #667eea;">${proposal.submission_id}</strong><br><small style="color: #999; font-size: 0.8em;">ID: ${proposal.doc_id.substring(0, 16)}...</small>` : `<small style="color: #999;">ID: ${proposal.doc_id.substring(0, 16)}...</small>`}</td>
+                            <td><span class="status-badge status-${proposal.status}">${proposal.status.replace('_', ' ').toUpperCase()}</span></td>
+                            <td><span class="score-indicator ${scoreClass(finalScore)}">${formatScore(finalScore)}</span></td>
+                            <td><span class="score-indicator ${scoreClass(noveltyScore)}">${formatScore(noveltyScore)}</span></td>
+                            <td><span class="score-indicator ${scoreClass(commercializationScore)}">${formatScore(commercializationScore)}</span></td>
+                            <td><span class="score-indicator ${scoreClass(financialScore)}">${formatScore(financialScore)}</span></td>
+                            <td><span class="score-indicator ${scoreClass(technicalScore)}">${formatScore(technicalScore)}</span></td>
+                            <td><span class="score-indicator ${scoreClass(impactScore)}">${formatScore(impactScore)}</span></td>
+                            <td><span class="score-indicator ${scoreClass(teamScore)}">${formatScore(teamScore)}</span></td>
+                            <td>${formatDate(proposal.created_at)}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn btn-view" onclick="viewEvaluation('${proposal.doc_id}')" title="View Evaluation">
+                                        View
+                                    </button>
+                                    <button class="action-btn btn-status" onclick="openStatusModal('${proposal.doc_id}')" title="Change Status">
+                                        Status
+                                    </button>
+                                    <button class="action-btn btn-export" onclick="exportProposalData('${proposal.doc_id}')" title="Export">
+                                        Export
+                                    </button>
+                                    <button class="action-btn btn-delete" onclick="deleteProposalData('${proposal.doc_id}', '${proposal.file_name || 'Unknown'}')" title="Delete">
+                                        Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                tableHTML += `
+                        </tbody>
+                    </table>
+                    <p style="margin-top: 15px; color: #666;">
+                        Showing ${currentProposals.length} of ${response.total || 0} proposals
+                    </p>
+                `;
+                
+                listDiv.innerHTML = tableHTML;
+                
+            } catch (error) {
+                listDiv.innerHTML = `<p style="color: #dc3545;">Error loading proposals: ${error.message}</p>`;
+                console.error('Error loading proposals:', error);
+            }
+        }
+        
+        // View full evaluation for a proposal (opens in new tab)
+        function viewEvaluation(docId) {
+            // Open evaluation in new tab
+            const url = `view-evaluation.html?doc_id=${encodeURIComponent(docId)}`;
+            window.open(url, '_blank');
+        }
+        
+        // Download Evaluation PDF - opens evaluation page and triggers print dialog
+        function downloadEvaluationPdf(docId) {
+            // Open evaluation page in new window with #print hash
+            // The page will automatically detect the hash and trigger the print dialog
+            const url = `view-evaluation.html?doc_id=${encodeURIComponent(docId)}#print`;
+            window.open(url, '_blank');
+        }
+        
+        // Download Evaluation Summary PDF - opens lightweight summary page and triggers print
+        function downloadEvaluationSummary(docId) {
+            const ts = Date.now(); // cache-bust to avoid stale 304
+            const url = `/static/view-evaluation-summary.html?doc_id=${encodeURIComponent(docId)}&t=${ts}#print`;
+            window.open(url, '_blank');
+        }
+        
+        // Download Evaluation PDF from export modal
+        function downloadEvaluationPdfFromModal() {
+            const docId = document.getElementById('exportModalDocId').value;
+            if (!docId) {
+                alert('Error: No document ID found');
+                return;
+            }
+            // Close the modal first
+            closeExportModal();
+            // Then trigger the PDF download
+            downloadEvaluationPdf(docId);
+        }
+        
+        // Download Evaluation Summary PDF from export modal
+        function downloadEvaluationSummaryFromModal() {
+            const docId = document.getElementById('exportModalDocId').value;
+            if (!docId) {
+                alert('Error: No document ID found');
+                return;
+            }
+            closeExportModal();
+            downloadEvaluationSummary(docId);
+        }
+        
+        // Open status update modal
+        function openStatusModal(docId) {
+            document.getElementById('modalDocId').value = docId;
+            document.getElementById('modalStatus').value = 'approved';
+            document.getElementById('modalReasoning').value = '';
+            document.getElementById('statusModal').classList.add('active');
+        }
+        
+        function closeStatusModal() {
+            const modal = document.getElementById('statusModal');
+            const content = modal.querySelector('.status-modal-content');
+            if (content) {
+                content.style.animation = 'slideUp 0.3s ease reverse';
+            }
+            modal.style.opacity = '0';
+            setTimeout(() => {
+                modal.classList.remove('active');
+                if (content) {
+                    content.style.animation = '';
+                }
+                modal.style.opacity = '';
+            }, 300);
+        }
+        
+        // Save status update
+        async function saveStatusUpdate() {
+            const docId = document.getElementById('modalDocId').value;
+            const status = document.getElementById('modalStatus').value;
+            const reasoning = document.getElementById('modalReasoning').value;
+            
+            // Validate reasoning for approved/rejected
+            if ((status === 'approved' || status === 'rejected') && !reasoning.trim()) {
+                alert('Reviewer reasoning is required for approved/rejected status.');
+                return;
+            }
+            
+            try {
+                await updateProposalStatus(docId, status, reasoning);
+                alert('Status updated successfully!');
+                closeStatusModal();
+                loadProposals(); // Refresh list
+            } catch (error) {
+                alert(`Error updating status: ${error.message}`);
+                console.error('Error updating status:', error);
+            }
+        }
+        
+        // Delete proposal
+        async function deleteProposalData(docId, fileName) {
+            // Confirm deletion with double confirmation
+            const confirmMessage = `Are you sure you want to delete the proposal "${fileName}"?\n\nThis action cannot be undone. All associated data (sections, metadata, evaluation results) will be permanently deleted.`;
+            
+            if (!confirm(confirmMessage)) {
+                return;
+            }
+            
+            // Double confirmation for important action
+            const doubleConfirm = confirm(`Final confirmation: Delete proposal "${fileName}"?\n\nThis will permanently remove all data associated with this proposal.`);
+            if (!doubleConfirm) {
+                return;
+            }
+            
+            try {
+                await deleteProposal(docId);
+                alert(`Proposal "${fileName}" deleted successfully!`);
+                loadProposals(); // Refresh the list
+            } catch (error) {
+                alert(`Error deleting proposal: ${error.message}`);
+                console.error('Error deleting proposal:', error);
+            }
+        }
+        
+        // Close modal on background click
+        document.getElementById('statusModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeStatusModal();
+            }
+        });
+        
+        // Close export modal on background click
+        document.getElementById('exportModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeExportModal();
+            }
+        });
+        
+        // Close modals on ESC key press
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                const statusModal = document.getElementById('statusModal');
+                const exportModal = document.getElementById('exportModal');
+                if (statusModal && statusModal.classList.contains('active')) {
+                    closeStatusModal();
+                }
+                if (exportModal && exportModal.classList.contains('active')) {
+                    closeExportModal();
+                }
+            }
+        });
+        
+        // Add hover effect to export option labels
+        document.addEventListener('DOMContentLoaded', function() {
+            const exportLabels = document.querySelectorAll('#exportModal label[style*="cursor: pointer"]');
+            exportLabels.forEach(label => {
+                label.addEventListener('mouseenter', function() {
+                    this.style.background = '#f8f9fa';
+                });
+                label.addEventListener('mouseleave', function() {
+                    this.style.background = '';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
+

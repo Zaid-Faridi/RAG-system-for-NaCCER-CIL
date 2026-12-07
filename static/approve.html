@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Step 2: Review & Approve - Proposal Evaluation System</title>
+    <link rel="stylesheet" href="/static/css/shared.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Step 2: Review & Approve</h1>
+            <p>Review parsed document and approve to proceed with processing</p>
+        </div>
+        
+        <div class="nav">
+                <a href="/">Home</a>
+                <a href="parse.html">Parse</a>
+                <a href="approve.html" class="active">Approve</a>
+                <a href="evaluate.html">Evaluate</a>
+        </div>
+        
+        <div class="card">
+            <h2>Document Approval</h2>
+            <div class="form-group">
+                <label>Document ID:</label>
+                <input type="text" id="docIdInput" placeholder="Enter document ID or leave empty to use current">
+            </div>
+            <button onclick="loadParserOutput()">Load Parser Output</button>
+            <div id="loadResult" class="result"></div>
+        </div>
+        
+        <div id="approvalSection" class="card" style="display: none;">
+            <h2>Review & Decision</h2>
+            <div id="approvalStatus" style="margin-bottom: 20px; padding: 15px; background: #f8f9fa; border-radius: 5px;">
+                <p><strong>Document ID:</strong> <span id="currentDocId"></span></p>
+                <p><strong>Status:</strong> <span id="currentStatus" class="status-badge">-</span></p>
+                <p><strong>Created At:</strong> <span id="createdAt">-</span></p>
+                <p><strong>Approved At:</strong> <span id="approvedAt">-</span></p>
+                <p><strong>Approved By:</strong> <span id="approvedBy">-</span></p>
+            </div>
+            
+            <div class="form-group">
+                <label>Review Notes (Optional):</label>
+                <textarea id="approvalNotes" placeholder="Add any notes about your decision..."></textarea>
+            </div>
+            
+            <div class="btn-group">
+                <button onclick="approveDoc()" class="btn-approve">Approve</button>
+                <button onclick="rejectDoc()" class="btn-reject">Reject</button>
+                <button onclick="refreshStatus()">Refresh Status</button>
+            </div>
+            
+            <div id="approvalResult" class="result"></div>
+        </div>
+        
+        <!-- Quick Preview of Sections -->
+        <div id="previewSection" class="card" style="display: none;">
+            <h2>Quick Preview</h2>
+            <p>View full parser output on the <a href="parse.html">Parse page</a></p>
+            <div id="previewContent" class="stats-summary"></div>
+        </div>
+    </div>
+    
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/parser-display.js"></script>
+    <script>
+        let currentDocId = null;
+        
+        window.onload = function() {
+            // Check for doc_id in URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const docId = urlParams.get('doc_id');
+            
+            // Check session storage
+            const sessionDocId = getCurrentDocId();
+            
+            // Use URL param, session storage, or empty
+            currentDocId = docId || sessionDocId || null;
+            
+            if (currentDocId) {
+                document.getElementById('docIdInput').value = currentDocId;
+                loadParserOutput();
+            }
+        };
+        
+        async function loadParserOutput() {
+            const inputDocId = document.getElementById('docIdInput').value.trim();
+            const docId = inputDocId || currentDocId;
+            
+            if (!docId) {
+                showResult('loadResult', 'Please enter a document ID', true);
+                return;
+            }
+            
+            currentDocId = docId;
+            setCurrentDocId(docId);
+            
+            const button = event.target;
+            showLoading(button, 'Loading...');
+            
+            try {
+                // Load parser output and status
+                const [parserData, statusData] = await Promise.all([
+                    getParserOutput(docId).catch(() => null),
+                    getApprovalStatus(docId).catch(() => null)
+                ]);
+                
+                if (!parserData && !statusData) {
+                    throw new Error('Document not found');
+                }
+                
+                // Display status
+                displayStatus(statusData || parserData);
+                
+                // Display preview
+                if (parserData && parserData.parser_output) {
+                    displayPreview(parserData.parser_output);
+                }
+                
+                // Show approval section
+                document.getElementById('approvalSection').style.display = 'block';
+                
+                showResult('loadResult', {
+                    message: 'Parser output loaded successfully',
+                    doc_id: docId
+                });
+            } catch (error) {
+                showResult('loadResult', `Error: ${error.message}`, true);
+            } finally {
+                hideLoading(button, 'Load Parser Output');
+            }
+        }
+        
+        function displayStatus(statusData) {
+            document.getElementById('currentDocId').textContent = statusData.doc_id || currentDocId;
+            
+            const status = statusData.status || 'unknown';
+            const statusEl = document.getElementById('currentStatus');
+            statusEl.textContent = status;
+            statusEl.className = `status-badge ${status}`;
+            
+            document.getElementById('createdAt').textContent = statusData.created_at || '-';
+            document.getElementById('approvedAt').textContent = statusData.approved_at || '-';
+            document.getElementById('approvedBy').textContent = statusData.approved_by || '-';
+        }
+        
+        function displayPreview(parserOutput) {
+            const metadata = parserOutput.metadata || {};
+            const sections = parserOutput.sections || [];
+            
+            const previewEl = document.getElementById('previewContent');
+            previewEl.innerHTML = `
+                <div class="stat-item">
+                    <div class="label">Total Pages</div>
+                    <div class="value">${metadata.total_pages || 0}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">Total Sections</div>
+                    <div class="value">${metadata.total_sections || sections.length}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">Total Tables</div>
+                    <div class="value">${metadata.total_tables || 0}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="label">Total Images</div>
+                    <div class="value">${metadata.total_images || 0}</div>
+                </div>
+            `;
+            
+            document.getElementById('previewSection').style.display = 'block';
+        }
+        
+        async function approveDoc() {
+            if (!currentDocId) {
+                showResult('approvalResult', 'No document ID', true);
+                return;
+            }
+            
+            const notes = document.getElementById('approvalNotes').value.trim();
+            const button = event.target;
+            showLoading(button, 'Approving...');
+            
+            try {
+                const result = await approveDocument(currentDocId, notes || null);
+                
+                showResult('approvalResult', {
+                    message: result.message || 'Document approved successfully!',
+                    status: result.status,
+                    processing_started: result.processing_started
+                });
+                
+                // Refresh status
+                setTimeout(() => {
+                    refreshStatus();
+                    if (result.status === 'approved') {
+                        // Show link to evaluation after a delay
+                        setTimeout(() => {
+                            const proceedBtn = document.createElement('div');
+                            proceedBtn.style.marginTop = '20px';
+                            proceedBtn.style.textAlign = 'center';
+                            proceedBtn.innerHTML = `
+                                <a href="evaluate.html?doc_id=${currentDocId}" style="display: inline-block;">
+                                    <button class="btn-approve">Proceed to Evaluation →</button>
+                                </a>
+                            `;
+                            document.getElementById('approvalResult').appendChild(proceedBtn);
+                        }, 2000);
+                    }
+                }, 1000);
+            } catch (error) {
+                showResult('approvalResult', `Error: ${error.message}`, true);
+            } finally {
+                hideLoading(button, 'Approve');
+            }
+        }
+        
+        async function rejectDoc() {
+            if (!currentDocId) {
+                showResult('approvalResult', 'No document ID', true);
+                return;
+            }
+            
+            const notes = document.getElementById('approvalNotes').value.trim();
+            if (!notes) {
+                if (!confirm('No rejection reason provided. Continue anyway?')) {
+                    return;
+                }
+            }
+            
+            const button = event.target;
+            showLoading(button, 'Rejecting...');
+            
+            try {
+                const result = await rejectDocument(currentDocId, notes || null);
+                
+                showResult('approvalResult', {
+                    message: result.message || 'Document rejected',
+                    status: result.status
+                });
+                
+                // Refresh status
+                setTimeout(() => refreshStatus(), 1000);
+            } catch (error) {
+                showResult('approvalResult', `Error: ${error.message}`, true);
+            } finally {
+                hideLoading(button, 'Reject');
+            }
+        }
+        
+        async function refreshStatus() {
+            if (!currentDocId) return;
+            
+            try {
+                const statusData = await getApprovalStatus(currentDocId);
+                displayStatus(statusData);
+            } catch (error) {
+                console.error('Error refreshing status:', error);
+            }
+        }
+    </script>
+</body>
+</html>
+

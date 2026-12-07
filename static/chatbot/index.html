@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CURIE CHATBOT - AI Assistant</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <script type="module">
+        import { GoogleGenerativeAI } from "https://esm.run/@google/generative-ai";
+        window.GoogleGenerativeAI = GoogleGenerativeAI;
+        window.sdkLoaded = true;
+        window.dispatchEvent(new Event('sdk-loaded'));
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="antialiased">
+    <div class="background-animation">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        <div class="floating-particles"></div>
+    </div>
+
+    <button id="chat-toggle" class="chat-toggle-btn">
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring-2"></div>
+        
+        <img src="assets/robot-assistant.png" alt="Curie Bot" class="curie-avatar">
+        <div class="curie-greeting">
+            <span class="greeting-text">Hi! I am CURIE</span>
+            <span class="greeting-subtext">Your AI Research Assistant</span>
+        </div>
+        <div class="sparkle sparkle-1"></div>
+        <div class="sparkle sparkle-2"></div>
+        <div class="sparkle sparkle-3"></div>
+    </button>
+
+    <div id="nav-menu" class="nav-menu-container scale-0">
+        <div class="nav-menu-header">
+            <div class="header-glow"></div>
+            <h3 class="nav-menu-title">Choose Your Assistant</h3>
+            <p class="nav-menu-subtitle">Select a specialized area for focused help</p>
+        </div>
+        
+        <div class="nav-menu-options">
+            <button class="nav-option" data-mode="naccer">
+                <div class="nav-option-icon-wrapper">
+                    <div class="icon-glow"></div>
+                    <div class="nav-option-icon">📚</div>
+                </div>
+                <div class="nav-option-content">
+                    <h4 class="nav-option-title">NaCCER Information</h4>
+                    <p class="nav-option-desc">National Centre of Excellence in Coal Research</p>
+                </div>
+                <div class="option-arrow">→</div>
+            </button>
+
+            <button class="nav-option" data-mode="moc">
+                <div class="nav-option-icon-wrapper">
+                    <div class="icon-glow"></div>
+                    <div class="nav-option-icon">🏛️</div>
+                </div>
+                <div class="nav-option-content">
+                    <h4 class="nav-option-title">Ministry of Coal R&D</h4>
+                    <p class="nav-option-desc">S&T Guidelines, SSRC, TSC procedures</p>
+                </div>
+                <div class="option-arrow">→</div>
+            </button>
+
+            <button class="nav-option" data-mode="cil">
+                <div class="nav-option-icon-wrapper">
+                    <div class="icon-glow"></div>
+                    <div class="nav-option-icon">⚡</div>
+                </div>
+                <div class="nav-option-content">
+                    <h4 class="nav-option-title">CIL R&D Programs</h4>
+                    <p class="nav-option-desc">Coal India Limited research initiatives</p>
+                </div>
+                <div class="option-arrow">→</div>
+            </button>
+
+            <button class="nav-option" data-mode="funding">
+                <div class="nav-option-icon-wrapper">
+                    <div class="icon-glow"></div>
+                    <div class="nav-option-icon">💰</div>
+                </div>
+                <div class="nav-option-content">
+                    <h4 class="nav-option-title">Funding & Grants</h4>
+                    <p class="nav-option-desc">Project funding, eligibility, and applications</p>
+                </div>
+                <div class="option-arrow">→</div>
+            </button>
+
+            <button class="nav-option" data-mode="reports">
+                <div class="nav-option-icon-wrapper">
+                    <div class="icon-glow"></div>
+                    <div class="nav-option-icon">📄</div>
+                </div>
+                <div class="nav-option-content">
+                    <h4 class="nav-option-title">Reports & Documents</h4>
+                    <p class="nav-option-desc">Annual reports, guidelines, and publications</p>
+                </div>
+                <div class="option-arrow">→</div>
+            </button>
+
+            <button class="nav-option" data-mode="portal">
+                <div class="nav-option-icon-wrapper">
+                    <div class="icon-glow"></div>
+                    <div class="nav-option-icon">🖥️</div>
+                </div>
+                <div class="nav-option-content">
+                    <h4 class="nav-option-title">Portal & Submission</h4>
+                    <p class="nav-option-desc">Proposal submission, tracking, and evaluation</p>
+                </div>
+                <div class="option-arrow">→</div>
+            </button>
+
+            <button class="nav-option" data-mode="general">
+                <div class="nav-option-icon-wrapper">
+                    <div class="icon-glow"></div>
+                    <div class="nav-option-icon">💬</div>
+                </div>
+                <div class="nav-option-content">
+                    <h4 class="nav-option-title">General Assistant</h4>
+                    <p class="nav-option-desc">Ask anything about coal research and development</p>
+                </div>
+                <div class="option-arrow">→</div>
+            </button>
+        </div>
+
+        <button id="nav-close" class="nav-close-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+
+    <div id="chat-window" class="chat-window-container scale-0">
+        <div class="chat-header">
+            <div class="header-shine"></div>
+            <div class="header-content">
+                <button id="back-to-menu" class="back-btn" title="Back to menu">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                </button>
+                <h3 class="chat-title">
+                    <span class="title-gradient">CURIE</span>
+                </h3>
+                <div class="chat-mode-badge" id="mode-badge">
+                    <span class="badge-dot"></span>
+                    General
+                </div>
+                <div class="header-actions">
+                    <button id="chat-close" class="close-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="messages-container" class="messages">
+            <div id="quick-questions-section" class="quick-questions-section">
+                <div class="quick-questions-header-inline">
+                    <div class="quick-icon-wrapper">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                    <span>Quick Questions</span>
+                </div>
+                <div id="quick-questions-grid" class="quick-questions-grid">
+                    </div>
+            </div>
+        </div>
+
+
+        <div class="chat-input-box">
+            <div class="input-wrapper">
+                <input type="text" id="user-input" placeholder="Message CURIE..." class="input-field" autocomplete="off">
+                <button id="send-button" class="send-btn" disabled>
+                    <svg id="send-icon" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                    </svg>
+                    <div id="loading-spinner" class="loading-spinner hidden"></div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

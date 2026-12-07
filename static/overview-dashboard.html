@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>R&D Project Evaluation Dashboard</title>
+    <link rel="stylesheet" href="/static/css/shared.css">
+    <link rel="stylesheet" href="/static/css/evaluation.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        body {
+            background: #f5f7fa;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+        
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #ff6b35 0%, #f7931e 100%);
+            padding: 20px 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            margin: 0;
+            color: white;
+            font-size: 1.8em;
+        }
+        
+        .nav {
+            margin-top: 15px;
+        }
+        
+        .nav a {
+            color: #667eea;
+            text-decoration: none;
+            margin-right: 20px;
+        }
+        
+        .nav a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Key Metrics Cards */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .metric-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .metric-icon {
+            font-size: 2.5em;
+            opacity: 0.7;
+        }
+        
+        .metric-content {
+            flex: 1;
+        }
+        
+        .metric-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .metric-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .metric-subtext {
+            font-size: 0.75em;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+        
+        /* Charts Grid */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .chart-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.15), 0 2px 6px rgba(247, 147, 30, 0.1);
+        }
+
+        /* Make heatmap span full row */
+        .chart-card.heatmap-card {
+            grid-column: 1 / -1;
+        }
+        
+        /* Make Strategic Alignment and Evaluation Funnel side by side, each taking half width */
+        .chart-card.strategic-card {
+            grid-column: 1 / 4;
+        }
+        
+        .chart-card.funnel-card {
+            grid-column: 4 / 7;
+        }
+
+        /* Heatmap */
+        .heatmap-grid {
+            width: 100%;
+            overflow-x: auto;
+        }
+        
+        .heatmap-table {
+            border-collapse: collapse;
+            width: 100%;
+            min-width: 700px;
+        }
+        
+        .heatmap-table th,
+        .heatmap-table td {
+            border: 1px solid #f0f0f0;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.9em;
+        }
+        
+        .heatmap-table th {
+            background: #fff4e6;
+            color: #cc5a00;
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+        
+        .heatmap-row-label {
+            font-weight: 700;
+            color: #cc5a00;
+            background: #fff7ed;
+            position: sticky;
+            left: 0;
+            z-index: 1;
+        }
+        
+        .heatmap-cell {
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .heatmap-cell small {
+            display: block;
+            font-size: 0.75em;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        .chart-card h3 {
+            margin: 0 0 15px 0;
+            font-size: 1.1em;
+            color: #2c3e50;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+        
+        /* Make funnel chart container smaller */
+        #evaluationFunnel {
+            max-height: 260px;
+            overflow: hidden;
+        }
+        
+        /* Funnel */
+        .funnel-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            padding: 10px;
+            height: 100%;
+            justify-content: center;
+            background: white;
+            border-radius: 8px;
+        }
+        
+        .funnel-stage {
+            width: 90%;
+            padding: 6px 12px;
+            background: white;
+            color: #2c3e50;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+            min-width: 120px;
+            border: 1px solid #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .funnel-stage:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .funnel-stage.approved {
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border-color: #28a745;
+        }
+        
+        .funnel-stage.approved:hover {
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .funnel-stage-label {
+            font-size: 0.75em;
+            color: #666;
+            font-weight: 500;
+            flex: 1;
+            text-align: left;
+        }
+        
+        .funnel-stage-count {
+            font-size: 1em;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-left: 10px;
+        }
+        
+        /* Funnel width progression - wider at top, narrower at bottom */
+        .funnel-stage.stage-1 { width: 95%; }
+        .funnel-stage.stage-2 { width: 88%; }
+        .funnel-stage.stage-3 { width: 82%; }
+        .funnel-stage.stage-4 { width: 76%; }
+        .funnel-stage.stage-5 { width: 70%; }
+        
+        .funnel-arrow {
+            width: 0;
+            height: 0;
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 8px solid #000;
+            margin: 2px 0;
+            position: relative;
+        }
+        
+        .funnel-arrow::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -5px;
+            width: 0;
+            height: 0;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-top: 7px solid rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Animated arrow for better visual flow */
+        @keyframes arrowPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
+        }
+        
+        .funnel-arrow {
+            animation: arrowPulse 2s ease-in-out infinite;
+        }
+        
+        /* Proposals Table */
+        .proposals-section {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .proposals-section h3 {
+            margin: 0 0 20px 0;
+            font-size: 1.3em;
+            color: #2c3e50;
+        }
+        
+        .proposals-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .proposals-table th,
+        .proposals-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .proposals-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #495057;
+            font-size: 0.9em;
+        }
+        
+        .proposals-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .score-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            background: #d4edda;
+            color: #155724;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        
+        .score-badge .arrow {
+            color: #28a745;
+        }
+        
+        .trl-indicator {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+            background: conic-gradient(#28a745 0deg, #28a745 calc(var(--trl-percent) * 360deg), #e9ecef calc(var(--trl-percent) * 360deg));
+            position: relative;
+        }
+        
+        .trl-indicator::before {
+            content: '';
+            position: absolute;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: white;
+        }
+        
+        .trl-value {
+            position: relative;
+            z-index: 1;
+        }
+        
+        .consensus-icon {
+            font-size: 1.2em;
+        }
+        
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .status-pending_final_vote { background: #cfe2ff; color: #084298; }
+        .status-pending_approval { background: #fff7ed; color: #cc5a00; border: 1px solid #ff6b35; }
+        .status-approved { background: #d4edda; color: #155724; }
+        .status-needs_revision { background: #fff3cd; color: #856404; }
+        
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: 2px solid #ff6b35;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background: white;
+            color: #000;
+            transition: all 0.2s ease;
+        }
+        
+        .action-btn:hover {
+            background: #fff7ed;
+            border-color: #f7931e;
+        }
+        
+        .btn-view { border-color: #ff6b35; color: #000; }
+        .btn-approve { border-color: #ff6b35; color: #000; }
+        .btn-reject { border-color: #ff6b35; color: #000; }
+        
+        .profile-pic {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        
+        @media (max-width: 1200px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <div class="header">
+            <h1>Overall proposal summary</h1>
+        </div>
+        
+        <!-- Key Metrics -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-icon"></div>
+                <div class="metric-content">
+                    <div class="metric-label">Total Proposals</div>
+                    <div class="metric-value" id="totalProposals">0</div>
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-icon"></div>
+                <div class="metric-content">
+                    <div class="metric-label">Approval Rate</div>
+                    <div class="metric-value" id="approvalRate">0%</div>
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-icon"></div>
+                <div class="metric-content">
+                    <div class="metric-label">Budget Utilized </div>
+                    <div class="metric-value" id="budgetUtilized">₹0 / ₹0</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="budgetProgress" style="width: 0%"></div>
+                    </div>
+                    <div class="metric-subtext" id="budgetPercent">0%</div>
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-icon"></div>
+                <div class="metric-content">
+                    <div class="metric-label">Technology Readiness Level (Average)</div>
+                    <div class="metric-value" id="avgTRL">0</div>
+                    <div class="metric-subtext" id="trlStage">-</div>
+                </div>
+            </div>
+            
+            <div class="metric-card">
+                <div class="metric-icon"></div>
+                <div class="metric-content">
+                    <div class="metric-label">Decision Time<br>(Average)</div>
+                    <div class="metric-value" id="avgTimeToDecision">0 Days</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Charts -->
+        <div class="charts-grid">
+            <div class="chart-card heatmap-card">
+                <h3>Evaluation Heatmap</h3>
+                <div class="chart-container" style="height: auto;">
+                    <div id="heatmapGrid" class="heatmap-grid"></div>
+                </div>
+            </div>
+            
+            <div class="chart-card strategic-card">
+                <h3>Strategic Alignment</h3>
+                <div class="chart-container">
+                    <canvas id="strategicAlignmentChart"></canvas>
+                </div>
+            </div>
+            
+            <div class="chart-card funnel-card">
+                <h3>Evaluation Funnel</h3>
+                <div class="chart-container">
+                    <div class="funnel-container" id="evaluationFunnel"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content: Proposals -->
+        <div class="proposals-section">
+                <h3>Top Proposals</h3>
+                <div id="proposalsTableContainer">
+                    <p>Loading proposals...</p>
+                </div>
+            </div>
+        </div>
+    
+    <script src="/static/js/api.js"></script>
+    <script>
+        let dashboardData = null;
+        let strategicAlignmentChart = null;
+        
+        // Load dashboard data
+        async function loadDashboard() {
+            try {
+                dashboardData = await getDashboardStats();
+                renderDashboard();
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                document.getElementById('proposalsTableContainer').innerHTML = 
+                    '<p style="color: #dc3545;">Error loading dashboard data. Please try again.</p>';
+            }
+        }
+        
+        // Render dashboard
+        function renderDashboard() {
+            if (!dashboardData) return;
+            
+            // Update metrics
+            const metrics = dashboardData.metrics || {};
+            document.getElementById('totalProposals').textContent = metrics.total_proposals || 0;
+            document.getElementById('approvalRate').textContent = (metrics.approval_rate || 0) + '%';
+            
+            const budgetUtilized = formatCurrency(metrics.budget_utilized || 0);
+            const budgetAvailable = formatCurrency(metrics.budget_available || 0);
+            document.getElementById('budgetUtilized').textContent = `${budgetUtilized} / ${budgetAvailable}`;
+            document.getElementById('budgetProgress').style.width = (metrics.budget_utilization_percent || 0) + '%';
+            document.getElementById('budgetPercent').textContent = (metrics.budget_utilization_percent || 0) + '%';
+            
+            const avgTRL = metrics.avg_trl || 0;
+            document.getElementById('avgTRL').textContent = avgTRL.toFixed(1);
+            document.getElementById('trlStage').textContent = getTRLStage(avgTRL);
+            
+            document.getElementById('avgTimeToDecision').textContent = 
+                Math.round(metrics.avg_time_to_decision || 0) + ' Days';
+            
+            // Render charts
+            renderHeatmap();
+            renderStrategicAlignmentChart();
+            renderEvaluationFunnel();
+            renderProposalsTable();
+        }
+        
+        // Format currency in INR - amounts are in lakhs
+        // 1 lakh = 100,000 | 1 crore = 100 lakhs = 10,000,000
+        function formatCurrency(amount) {
+            if (!amount || amount === 0) return '₹0';
+            
+            // Amount is in lakhs
+            // If less than 1000 lakhs, display as lakhs
+            if (amount < 1000) {
+                return '₹' + amount.toFixed(2) + 'L'; // Lakhs
+            }
+            
+            // If 1000+ lakhs, convert to crores (1000 lakhs = 10 crores)
+            // 1 crore = 100 lakhs
+            const crores = amount / 100;
+            if (crores >= 1) {
+                return '₹' + crores.toFixed(2) + 'Cr'; // Crores
+            }
+            
+            return '₹' + amount.toFixed(2) + 'L';
+        }
+        
+        // Get TRL stage description
+        function getTRLStage(trl) {
+            if (trl <= 2) return '(Early-stage)';
+            if (trl <= 4) return '(Mid-stage)';
+            if (trl <= 6) return '(Advanced)';
+            return '(Mature)';
+        }
+        
+        // Render heatmap using top proposals vs node scores
+        function renderHeatmap() {
+            const container = document.getElementById('heatmapGrid');
+            if (!container) return;
+            
+            const proposals = (dashboardData.top_proposals || []).slice(0, 10);
+            if (proposals.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; padding: 40px;">No proposals found.</p>';
+                return;
+            }
+            
+            // Nodes / score dimensions to show on Y-axis
+            const nodes = [
+                { key: 'novelty_score', label: 'Novelty' },
+                { key: 'impact_score', label: 'Impact' },
+                { key: 'team_score', label: 'Team' },
+                { key: 'financial_score', label: 'Financial' },
+                { key: 'trl', label: 'TRL' }
+            ];
+            
+            // Helper to normalize score 0-1
+            const normalize = (value, key) => {
+                const v = typeof value === 'number' ? value : 0;
+                if (key === 'trl') return Math.min(Math.max(v / 9, 0), 1);
+                return Math.min(Math.max(v, 0), 1);
+            };
+                
+            // Color scale (light to deep orange)
+            const colorForValue = (val) => {
+                const clamped = Math.min(Math.max(val, 0), 1);
+                const start = { r: 255, g: 247, b: 237 }; // #fff7ed
+                const mid = { r: 253, g: 158, b: 83 };  // #fd9e53
+                const end = { r: 212, g: 85, b: 0 };    // #d45500
+                const midPoint = 0.6;
+                
+                let r, g, b;
+                if (clamped <= midPoint) {
+                    const t = clamped / midPoint;
+                    r = start.r + (mid.r - start.r) * t;
+                    g = start.g + (mid.g - start.g) * t;
+                    b = start.b + (mid.b - start.b) * t;
+                } else {
+                    const t = (clamped - midPoint) / (1 - midPoint);
+                    r = mid.r + (end.r - mid.r) * t;
+                    g = mid.g + (end.g - mid.g) * t;
+                    b = mid.b + (end.b - mid.b) * t;
+                }
+                return `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
+            };
+            
+            // Build table HTML
+            let html = '<table class="heatmap-table">';
+            
+            // Header row
+            html += '<thead><tr><th class="heatmap-row-label">Nodes / Scores</th>';
+            proposals.forEach(p => {
+                const idPart = (p.doc_id || '').substring(0, 8).toUpperCase() || (p.submission_id || '').toString();
+                const title = p.project_title || 'Proposal';
+                html += `<th title="${title}">${idPart}</th>`;
+            });
+            html += '</tr></thead>';
+            
+            // Body rows
+            html += '<tbody>';
+            nodes.forEach(node => {
+                html += `<tr><td class="heatmap-row-label">${node.label}</td>`;
+                proposals.forEach(p => {
+                    const raw = p[node.key] || 0;
+                    const value = normalize(raw, node.key);
+                    const bg = colorForValue(value);
+                    const display = node.key === 'trl' ? (raw || 0).toFixed(1) : (value * 100).toFixed(0) + '%';
+                    html += `<td class="heatmap-cell" style="background:${bg};">${display}<small>${node.label}</small></td>`;
+                });
+                html += '</tr>';
+            });
+            html += '</tbody></table>';
+            
+            container.innerHTML = html;
+        }
+        
+        // Render Strategic Alignment Chart
+        function renderStrategicAlignmentChart() {
+            const ctx = document.getElementById('strategicAlignmentChart');
+            if (!ctx) return;
+            
+            const alignment = dashboardData.strategic_alignment || {};
+            
+            if (strategicAlignmentChart) {
+                strategicAlignmentChart.destroy();
+            }
+            
+            strategicAlignmentChart = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Innovation', 'Sustainability', 'Cost Efficiency', 'Speed to Market', 'Scalability'],
+                    datasets: [{
+                        label: 'Strategic Alignment',
+                        data: [
+                            alignment.innovation || 0,
+                            alignment.sustainability || 0,
+                            alignment.cost_efficiency || 0,
+                            alignment.speed_to_market || 0,
+                            alignment.scalability || 0
+                        ],
+                        backgroundColor: 'rgba(102, 126, 234, 0.2)',
+                        borderColor: 'rgba(102, 126, 234, 1)',
+                        borderWidth: 2,
+                        pointBackgroundColor: 'rgba(102, 126, 234, 1)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgba(102, 126, 234, 1)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 1,
+                            ticks: {
+                                stepSize: 0.2
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Render Evaluation Funnel
+        function renderEvaluationFunnel() {
+            const funnel = dashboardData.funnel || {};
+            const container = document.getElementById('evaluationFunnel');
+            if (!container) return;
+            
+            const stages = [
+                { label: 'Submitted', count: funnel.submitted || 0, approved: false },
+                { label: 'Initial Screening', count: funnel.initial_screening || 0, approved: false },
+                { label: 'Technical Review', count: funnel.technical_review || 0, approved: false },
+                { label: 'Committee Vote', count: funnel.committee_vote || 0, approved: false },
+                { label: 'Approved', count: funnel.approved || 0, approved: true }
+            ];
+            
+            let html = '';
+            stages.forEach((stage, index) => {
+                if (index > 0) {
+                    html += '<div class="funnel-arrow"></div>';
+                }
+                html += `<div class="funnel-stage stage-${index + 1} ${stage.approved ? 'approved' : ''}">
+                    <div class="funnel-stage-label">${stage.label}</div>
+                    <div class="funnel-stage-count">${stage.count}</div>
+                </div>`;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // Render Proposals Table
+        function renderProposalsTable() {
+            const proposals = dashboardData.top_proposals || [];
+            const container = document.getElementById('proposalsTableContainer');
+            
+            if (proposals.length === 0) {
+                container.innerHTML = '<p style="color: #666; text-align: center; padding: 40px;">No proposals found.</p>';
+                return;
+            }
+            
+            let html = `
+                <table class="proposals-table">
+                    <thead>
+                        <tr>
+                            <th>Rank/Score</th>
+                            <th>Project Title & ID</th>
+                            <th>Domain/Dept</th>
+                            <th>Lead Researcher</th>
+                            <th>TRL</th>
+                            <th>Budget Ask</th>
+                            <th>Reviewer Consensus</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            proposals.forEach((proposal, index) => {
+                const finalScore = (proposal.final_score || 0) * 10;
+                const trl = proposal.trl || 0;
+                const trlPercent = trl / 9;
+                const budgetAsk = formatCurrency(proposal.budget_ask || 0);
+                const rawStatus = proposal.status || 'pending_approval';
+                const statusKey = (rawStatus || '')
+                    .toString()
+                    .toLowerCase()
+                    .replace(/[^a-z0-9]+/g, '_')
+                    .replace(/^_+|_+$/g, '') || 'pending_approval';
+                const statusLabel = statusKey === 'pending_approval' ? 'Pending Approval (Review)' : 
+                                  statusKey === 'pending_final_vote' ? 'Pending Final Vote' :
+                                  statusKey === 'approved' ? 'Approved' : 
+                                  statusKey === 'rejected' ? 'Needs Revision' : rawStatus;
+                
+                // Reviewer consensus
+                let consensusIcon = '';
+                let consensusText = '';
+                if (proposal.approved) {
+                    consensusIcon = '';
+                    consensusText = '';
+                } else if (proposal.reviewer_consensus === 'needs_revision') {
+                    consensusIcon = '';
+                    consensusText = '3';
+                } else {
+                    consensusIcon = '';
+                    consensusText = '';
+                }
+                
+                // PI name
+                const piName = proposal.pi_name || 'Unknown';
+                
+                html += `
+                    <tr>
+                        <td>
+                            <span class="score-badge">
+                                ${finalScore.toFixed(1)}
+                                <span class="arrow">↑</span>
+                            </span>
+                        </td>
+                        <td>
+                            <strong>${proposal.project_title || 'Unknown Project'}</strong><br>
+                            <small style="color: #999;">ID-${proposal.submission_id || proposal.doc_id.substring(0, 8)}</small>
+                        </td>
+                        <td>${proposal.domain || 'General'}</td>
+                        <td>${piName}</td>
+                        <td>
+                            <div class="trl-indicator" style="--trl-percent: ${trlPercent}">
+                                <span class="trl-value">${Math.round(trl)}</span>
+                            </div>
+                        </td>
+                        <td>${budgetAsk}</td>
+                        <td>
+                            <span class="consensus-icon">${consensusIcon}</span>
+                            ${consensusText}
+                        </td>
+                        <td>
+                            <span class="status-badge status-${statusKey}">${statusLabel}</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="action-btn btn-view" onclick="viewProposal('${proposal.doc_id}')" title="View Details">
+                                    View Details
+                                </button>
+                                ${statusKey !== 'approved' ? `<button class="action-btn btn-approve" onclick="approveProposal('${proposal.doc_id}')" title="Approve">
+                                    Approve
+                                </button>` : ''}
+                                <button class="action-btn btn-reject" onclick="rejectProposal('${proposal.doc_id}')" title="Reject">
+                                    Reject
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                    </tbody>
+                </table>
+            `;
+            
+            container.innerHTML = html;
+        }
+        
+        // Action functions
+        function viewProposal(docId) {
+            window.open(`view-evaluation.html?doc_id=${encodeURIComponent(docId)}`, '_blank');
+        }
+        
+        function approveProposal(docId) {
+            if (confirm('Are you sure you want to approve this proposal?')) {
+                // This would call the API to approve
+                alert('Approval functionality - to be implemented');
+            }
+        }
+        
+        function rejectProposal(docId) {
+            if (confirm('Are you sure you want to reject this proposal?')) {
+                // This would call the API to reject
+                alert('Rejection functionality - to be implemented');
+            }
+        }
+        
+        // Load dashboard on page load
+        window.onload = function() {
+            loadDashboard();
+        };
+    </script>
+</body>
+</html>
+

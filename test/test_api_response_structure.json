@@ -1,0 +1,322 @@
+{
+  "proposal_id": "test-proposal-123",
+  "final_score": 0.0,
+  "recommendation": "reject",
+  "module_scores": {
+    "financial": {
+      "score": 0.85,
+      "explanation": "Land & Building: Section 9.1 states Land & Building cost is 0.00 lakhs. Section 11 confirms that existing facilities will be used, so no new land or building outlay is proposed.\nEquipment: Section 9.2 shows equipment cost is 180.00 lakhs (Total). Section 13 provides a breakdown of equipment with specifications and quantities.\nTravel/TA: Section 9.6 states Travel (TA/DA, field visits, meetings) is 20.00 lakhs. The description does not mention foreign travel. Assuming two institutes are involved, the limit is 6 lakhs per institute, so \nContingency: Section 9.9 states Contingency is 10.00 lakhs. This is approximately 4.55% of the total revenue cost (220.00 lakhs), which is within the \u22645% limit.\n\n\nBudget Summary: Total budget requested is \u20b9455 lakhs.\nCapital Expenditure: \u20b9180 lakhs. Revenue Expenditure: \u20b9220 lakhs.\n\n\nCompliance Issues Found: 1\n1. Travel/TA/DA exceeds maximum of \u20b93.0 lakhs (Severity: medium) - Current: 20.0, Max Allowed: 3.0\n\n\nOverall Assessment: The financial proposal is generally compliant with minor issues that need attention. Compliance Score: 85.00%.",
+      "details": {
+        "financial_score": 0.85,
+        "financial_compatibility": "moderately compatible",
+        "compliance_score": 0.85,
+        "budget_total": 455.0,
+        "budget_breakdown": {
+          "land_building": 0.0,
+          "equipment": 180.0,
+          "capital_total": 180.0,
+          "salaries": 80.0,
+          "consumables": 55.0,
+          "travel": 20.0,
+          "workshops": 65.0,
+          "revenue_total": 220.0,
+          "contingency": 10.0,
+          "overheads": 45.0,
+          "taxes": 0.0
+        },
+        "sections_processed": {
+          "sections_found": [
+            "section_9",
+            "section_10",
+            "section_11",
+            "section_12",
+            "section_13",
+            "section_14",
+            "section_15"
+          ],
+          "sections_missing": [],
+          "section_details": {
+            "section_9": {
+              "found": true,
+              "title": "DETAILS OF PROPOSED OUTLAY (Rs. in lakhs)",
+              "has_tables": true,
+              "has_text": true
+            },
+            "section_10": {
+              "found": true,
+              "title": "PHASING OF FUND RE\u01eaUIREMENT",
+              "has_text": true
+            },
+            "section_11": {
+              "found": true,
+              "title": "OUTLAY FOR LAND & BUILDING (Rs. in lakhs)",
+              "amount": 0.0
+            },
+            "section_12": {
+              "found": true,
+              "title": "JUSTIFICATION FOR LAND G BUILDING",
+              "has_text": true
+            },
+            "section_13": {
+              "found": true,
+              "equipment_total": 180.0,
+              "title": "OUTLAY FOR E\u01eaUIPMENT (Rs. in lakhs)",
+              "has_tables": true,
+              "has_text": true
+            },
+            "section_14": {
+              "found": true,
+              "title": "JUSTIFICATION FOR E\u01eaUIPMENT",
+              "has_text": true
+            },
+            "section_15": {
+              "found": true,
+              "consumables_total": 55.0,
+              "title": "OUTLAY FOR CONSUMABLE MATERIALS (Rs. in lakhs)",
+              "has_tables": false,
+              "has_text": true
+            }
+          }
+        },
+        "compliance_checks": {
+          "violations_count": 1,
+          "warnings_count": 0,
+          "status": "non-compliant"
+        },
+        "rule_violations": [
+          {
+            "rule_name": "Travel/TA/DA exceeds maximum of \u20b93.0 lakhs",
+            "severity": "medium",
+            "message": "Travel/TA/DA exceeds maximum of \u20b93.0 lakhs",
+            "section": []
+          }
+        ],
+        "red_flags": [
+          "Travel/TA/DA exceeds maximum of \u20b93.0 lakhs"
+        ],
+        "budget_assessment": "Budget assessment based on extracted financial data. Total budget: 455 lakhs. Budget breakdown analyzed for reasonableness and alignment with project scope.",
+        "budget_reasonableness": {
+          "score": 0.85,
+          "assessment": "Budget reasonableness assessed based on compliance checks. Compliance score: 85.00%.",
+          "is_appropriate": true
+        },
+        "financial_feasibility": {
+          "score": 0.85,
+          "assessment": "Financial feasibility assessed based on compliance checks and LLM analysis.",
+          "risks": [
+            "Travel/TA/DA exceeds maximum of \u20b93.0 lakhs"
+          ]
+        },
+        "compliance_status": "needs review",
+        "recommendations": [
+          "Address: Travel/TA/DA exceeds maximum of \u20b93.0 lakhs"
+        ],
+        "explanation": "Land & Building: Section 9.1 states Land & Building cost is 0.00 lakhs. Section 11 confirms that existing facilities will be used, so no new land or building outlay is proposed.\nEquipment: Section 9.2 shows equipment cost is 180.00 lakhs (Total). Section 13 provides a breakdown of equipment with specifications and quantities.\nTravel/TA: Section 9.6 states Travel (TA/DA, field visits, meetings) is 20.00 lakhs. The description does not mention foreign travel. Assuming two institutes are involved, the limit is 6 lakhs per institute, so \nContingency: Section 9.9 states Contingency is 10.00 lakhs. This is approximately 4.55% of the total revenue cost (220.00 lakhs), which is within the \u22645% limit.\n\n\nBudget Summary: Total budget requested is \u20b9455 lakhs.\nCapital Expenditure: \u20b9180 lakhs. Revenue Expenditure: \u20b9220 lakhs.\n\n\nCompliance Issues Found: 1\n1. Travel/TA/DA exceeds maximum of \u20b93.0 lakhs (Severity: medium) - Current: 20.0, Max Allowed: 3.0\n\n\nOverall Assessment: The financial proposal is generally compliant with minor issues that need attention. Compliance Score: 85.00%.",
+        "confidence": 0.7,
+        "score": 0.85,
+        "decision_data": {
+          "financial_data": {
+            "capital_expenditure": {
+              "land_building": {
+                "amount": 0.0,
+                "unit": "lakhs",
+                "reasoning": "Section 9.1 states Land & Building cost is 0.00 lakhs. Section 11 confirms that existing facilities will be used, so no new land or building outlay is proposed."
+              },
+              "equipment": {
+                "amount": 180.0,
+                "has_specifications": true,
+                "has_quantity": true,
+                "reasoning": "Section 9.2 shows equipment cost is 180.00 lakhs (Total). Section 13 provides a breakdown of equipment with specifications and quantities."
+              },
+              "capital_total": {
+                "amount": 180.0,
+                "reasoning": "Section 9.3 states Total Capital is 180.00 lakhs. This matches the sum of Land & Building (0.00) and Equipment (180.00)."
+              }
+            },
+            "revenue_expenditure": {
+              "salaries": {
+                "amount": 80.0,
+                "is_project_staff_only": true,
+                "reasoning": "Section 9.4 states Salaries/allowances (project staff) is 80.00 lakhs. The description explicitly mentions 'project staff', implying it excludes permanent staff."
+              },
+              "consumables": {
+                "amount": 55.0,
+                "is_research_specific": true,
+                "reasoning": "Section 9.5 states Consumables/lab analytical materials is 55.00 lakhs. Section 15 lists items like petrographic resins, heavy liquids, and gases, which are research-specific."
+              },
+              "travel": {
+                "amount": 20.0,
+                "is_within_limit": true,
+                "has_foreign_travel": false,
+                "reasoning": "Section 9.6 states Travel (TA/DA, field visits, meetings) is 20.00 lakhs. The description does not mention foreign travel. Assuming two institutes are involved, the limit is 6 lakhs per institute, so this is within the limit."
+              },
+              "workshops": {
+                "amount": 65.0,
+                "is_within_limit": false,
+                "reasoning": "Section 9.7 states Pilot coke oven trials, data processing, etc. is 65.00 lakhs. This is not workshops/seminars. This is a research expense."
+              },
+              "revenue_total": {
+                "amount": 220.0,
+                "reasoning": "Section 9.8 states Total Revenue is 220.00 lakhs. This matches the sum of Salaries (80.00), Consumables (55.00), Travel (20.00), and Pilot coke oven trials, data processing, etc. (65.00)."
+              },
+              "contingency": {
+                "amount": 10.0,
+                "percent_of_revenue": 4.55,
+                "is_within_limit": true,
+                "reasoning": "Section 9.9 states Contingency is 10.00 lakhs. This is approximately 4.55% of the total revenue cost (220.00 lakhs), which is within the \u22645% limit."
+              },
+              "overheads": {
+                "amount": 45.0,
+                "percent": 20.45,
+                "institution_type": "educational/lab",
+                "is_within_limit": false,
+                "reasoning": "Section 9.10 states Institutional Overheads is 45.00 lakhs. This is approximately 20.45% of the total revenue cost (220.00 lakhs). This exceeds the limit of \u2264 10% for educational institutions or \u2264 8% for labs/PSUs. This needs to be justified."
+              },
+              "taxes": {
+                "amount": 0.0,
+                "all_listed": true,
+                "reasoning": "Section 9.11 states Applicable taxes/duties is 0.00 lakhs. It is assumed that all taxes are listed, even if the amount is zero."
+              }
+            },
+            "grand_total": {
+              "amount": 455.0,
+              "reasoning": "Section 9.12 states Grand Total is 455.00 lakhs. This matches the sum of Total Capital (180.00), Total Revenue (220.00), Contingency (10.00), Overheads (45.00), and Taxes (0.00)."
+            },
+            "phasing": {
+              "year1_percent": 40,
+              "year2_percent": 35,
+              "year3_percent": 25,
+              "matches_milestones": true,
+              "reasoning": "Section 10 outlines the phasing of fund requirements as Year 1 (~40%), Year 2 (~35%), and Year 3 (~25%). The phasing aligns with the described milestones for each year."
+            },
+            "land_building_justification": {
+              "has_justification": true,
+              "justification_text": "The project will utilise existing laboratories, petrography rooms, coke oven pilot facilities, data processing labs and office spaces at NML and CMPDI. No new land acquisition or permanent building construction is envisaged. Any minor layout changes, fixtures or lab bench upgrades are included under equipment / consumable / project implementation costs. Therefore, no separate land C building outlay is proposed.",
+              "reasoning": "Section 12 provides a justification for not including land and building costs, stating that existing facilities will be used."
+            },
+            "equipment_details": {
+              "has_yearwise_breakup": false,
+              "has_specifications": true,
+              "has_form_ia": true,
+              "reasoning": "Section 13 lists the equipment with specifications and estimated costs. There is no year-wise breakup of equipment costs. Section 14 mentions that the required certificates will be provided as per Form-IA."
+            },
+            "disallowed_items": {
+              "foreign_travel": 0,
+              "construction": 0,
+              "permanent_staff": 0,
+              "furniture": 0,
+              "honoraria": 0,
+              "non_rd_items": 0,
+              "reasoning": "Based on the provided data, there are no explicit mentions of foreign travel, construction, permanent staff salaries, furniture, honoraria, or non-R&D items. These are assumed to be 0."
+            }
+          },
+          "compliance_checks": {
+            "capital_expenditure": {
+              "land_building": {
+                "compliant": true,
+                "value": 0
+              },
+              "equipment": {
+                "amount": 180.0,
+                "has_specifications": true,
+                "has_form_ia": true,
+                "compliant": true
+              }
+            },
+            "revenue_expenditure": {
+              "salaries": {
+                "amount": 80.0,
+                "compliant": true
+              },
+              "travel": {
+                "amount": 20.0,
+                "within_limit": false
+              },
+              "contingency": {
+                "amount": 10.0,
+                "percent": 4.545454545454546,
+                "within_limit": true
+              }
+            },
+            "grand_total": {},
+            "phasing": {},
+            "land_building_justification": {},
+            "equipment_outlay": {},
+            "disallowed_items": {},
+            "overall_compliance_score": 0.85,
+            "violations": [
+              {
+                "rule": "Travel/TA/DA exceeds maximum of \u20b93.0 lakhs",
+                "value": 20.0,
+                "max_allowed": 3.0,
+                "severity": "medium"
+              }
+            ],
+            "warnings": []
+          },
+          "violations": [
+            {
+              "rule": "Travel/TA/DA exceeds maximum of \u20b93.0 lakhs",
+              "value": 20.0,
+              "max_allowed": 3.0,
+              "severity": "medium"
+            }
+          ],
+          "warnings": [],
+          "sections_processed": {
+            "section_9": {
+              "found": true,
+              "title": "DETAILS OF PROPOSED OUTLAY (Rs. in lakhs)",
+              "has_tables": true,
+              "has_text": true
+            },
+            "section_10": {
+              "found": true,
+              "title": "PHASING OF FUND RE\u01eaUIREMENT",
+              "has_text": true
+            },
+            "section_11": {
+              "found": true,
+              "title": "OUTLAY FOR LAND & BUILDING (Rs. in lakhs)",
+              "amount": 0.0
+            },
+            "section_12": {
+              "found": true,
+              "title": "JUSTIFICATION FOR LAND G BUILDING",
+              "has_text": true
+            },
+            "section_13": {
+              "found": true,
+              "equipment_total": 180.0,
+              "title": "OUTLAY FOR E\u01eaUIPMENT (Rs. in lakhs)",
+              "has_tables": true,
+              "has_text": true
+            },
+            "section_14": {
+              "found": true,
+              "title": "JUSTIFICATION FOR E\u01eaUIPMENT",
+              "has_text": true
+            },
+            "section_15": {
+              "found": true,
+              "consumables_total": 55.0,
+              "title": "OUTLAY FOR CONSUMABLE MATERIALS (Rs. in lakhs)",
+              "has_tables": false,
+              "has_text": true
+            }
+          }
+        },
+        "llm_raw_response": "```json\n{\n    \"capital_expenditure\": {\n        \"land_building\": {\n            \"amount\": 0.00,\n            \"unit\": \"lakhs\",\n            \"reasoning\": \"Section 9.1 states Land & Building cost is 0.00 lakhs. Section 11 confirms that existing facilities will be used, so no new land or building outlay is proposed.\"\n        },\n        \"equipment\": {\n            \"amount\": 180.00,\n            \"has_specifications\": true,\n            \"has_quantity\": true,\n            \"reasoning\": \"Section 9.2 shows equipment cost is 180.00 lakhs (Total). Section 13 provides a breakdown of equipment with specifications and quantities.\"\n        },\n        \"capital_total\": {\n            \"amount\": 180.00,\n            \"reasoning\": \"Section 9.3 states Total Capital is 180.00 lakhs. This matches the sum of Land & Building (0.00) and Equipment (180.00).\"\n        }\n    },\n    \"revenue_expenditure\": {\n        \"salaries\": {\n            \"amount\": 80.00,\n            \"is_project_staff_only\": true,\n            \"reasoning\": \"Section 9.4 states Salaries/allowances (project staff) is 80.00 lakhs. The description explicitly mentions 'project staff', implying it excludes permanent staff.\"\n        },\n        \"consumables\": {\n            \"amount\": 55.00,\n            \"is_research_specific\": true,\n            \"reasoning\": \"Section 9.5 states Consumables/lab analytical materials is 55.00 lakhs. Section 15 lists items like petrographic resins, heavy liquids, and gases, which are research-specific.\"\n        },\n        \"travel\": {\n            \"amount\": 20.00,\n            \"is_within_limit\": true,\n            \"has_foreign_travel\": false,\n            \"reasoning\": \"Section 9.6 states Travel (TA/DA, field visits, meetings) is 20.00 lakhs. The description does not mention foreign travel. Assuming two institutes are involved, the limit is 6 lakhs per institute, so this is within the limit.\"\n        },\n        \"workshops\": {\n            \"amount\": 65.00,\n            \"is_within_limit\": false,\n            \"reasoning\": \"Section 9.7 states Pilot coke oven trials, data processing, etc. is 65.00 lakhs. This is not workshops/seminars. This is a research expense.\"\n        },\n        \"revenue_total\": {\n            \"amount\": 220.00,\n            \"reasoning\": \"Section 9.8 states Total Revenue is 220.00 lakhs. This matches the sum of Salaries (80.00), Consumables (55.00), Travel (20.00), and Pilot coke oven trials, data processing, etc. (65.00).\"\n        },\n        \"contingency\": {\n            \"amount\": 10.00,\n            \"percent_of_revenue\": 4.55,\n            \"is_within_limit\": true,\n            \"reasoning\": \"Section 9.9 states Contingency is 10.00 lakhs. This is approximately 4.55% of the total revenue cost (220.00 lakhs), which is within the \u22645% limit.\"\n        },\n        \"overheads\": {\n            \"amount\": 45.00,\n            \"percent\": 20.45,\n            \"institution_type\": \"educational/lab\",\n            \"is_within_limit\": false,\n            \"reasoning\": \"Section 9.10 states Institutional Overheads is 45.00 lakhs. This is approximately 20.45% of the total revenue cost (220.00 lakhs). This exceeds the limit of \u2264 10% for educational institutions or \u2264 8% for labs/PSUs. This needs to be justified.\"\n        },\n        \"taxes\": {\n            \"amount\": 0.00,\n            \"all_listed\": true,\n            \"reasoning\": \"Section 9.11 states Applicable taxes/duties is 0.00 lakhs. It is assumed that all taxes are listed, even if the amount is zero.\"\n        }\n    },\n    \"grand_total\": {\n        \"amount\": 455.00,\n        \"reasoning\": \"Section 9.12 states Grand Total is 455.00 lakhs. This matches the sum of Total Capital (180.00), Total Revenue (220.00), Contingency (10.00), Overheads (45.00), and Taxes (0.00).\"\n    },\n    \"phasing\": {\n        \"year1_percent\": 40,\n        \"year2_percent\": 35,\n        \"year3_percent\": 25,\n        \"matches_milestones\": true,\n        \"reasoning\": \"Section 10 outlines the phasing of fund requirements as Year 1 (~40%), Year 2 (~35%), and Year 3 (~25%). The phasing aligns with the described milestones for each year.\"\n    },\n    \"land_building_justification\": {\n        \"has_justification\": true,\n        \"justification_text\": \"The project will utilise existing laboratories, petrography rooms, coke oven pilot facilities, data processing labs and office spaces at NML and CMPDI. No new land acquisition or permanent building construction is envisaged. Any minor layout changes, fixtures or lab bench upgrades are included under equipment / consumable / project implementation costs. Therefore, no separate land C building outlay is proposed.\",\n        \"reasoning\": \"Section 12 provides a justification for not including land and building costs, stating that existing facilities will be used.\"\n    },\n    \"equipment_details\": {\n        \"has_yearwise_breakup\": false,\n        \"has_specifications\": true,\n        \"has_form_ia\": true,\n        \"reasoning\": \"Section 13 lists the equipment with specifications and estimated costs. There is no year-wise breakup of equipment costs. Section 14 mentions that the required certificates will be provided as per Form-IA.\"\n    },\n    \"disallowed_items\": {\n        \"foreign_travel\": 0,\n        \"construction\": 0,\n        \"permanent_staff\": 0,\n        \"furniture\": 0,\n        \"honoraria\": 0,\n        \"non_rd_items\": 0,\n        \"reasoning\": \"Based on the provided data, there are no explicit mentions of foreign travel, construction, permanent staff salaries, furniture, honoraria, or non-R&D items. These are assumed to be 0.\"\n    }\n}\n```"
+      },
+      "confidence": 0.7
+    }
+  },
+  "summary": "This proposal received a final score of 0.00 (0%).\n\nKey highlights:\n- Novelty: 0.00\n- Technical Feasibility: 0.00\n- Financial: 0.85\n- Compliance: 0.00\n- Risk: 0.00\n\nRecommendation: REJECT",
+  "key_findings": [],
+  "similar_proposals": [],
+  "red_flags": [
+    "Travel/TA/DA exceeds maximum of \u20b93.0 lakhs"
+  ],
+  "recommendations": [],
+  "generated_at": "2025-11-29T11:53:18.522463"
+}

@@ -1,0 +1,48 @@
+# Core LangChain
+langchain>=0.3.0,<0.4.0
+langchain-community>=0.3.0,<0.4.0
+langchain-google-genai>=2.0.0,<3.0.0
+langchain-text-splitters>=0.0.1,<1.0.0
+langgraph>=0.2.0
+
+# PDF Processing
+pypdf>=3.0.0
+pymupdf>=1.23.0  # For image extraction and text processing
+pdfplumber>=0.10.0  # For table extraction
+
+# parser
+llama-cloud-services==0.6.85
+
+# Vector Database
+qdrant-client>=1.7.0
+
+# Web Framework
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+httpx>=0.25.0
+
+# Data Validation
+pydantic>=2.0.0
+
+# Environment Variables
+python-dotenv==1.2.1
+
+# Database (optional - for MongoDB)
+pymongo>=4.6.0
+
+# Google Cloud (optional - for GCS, Vertex AI)
+google-cloud-storage>=2.10.0
+google-cloud-aiplatform>=1.38.0
+
+# Firebase (optional - for auth)
+firebase-admin>=6.2.0
+
+# Utilities
+python-multipart>=0.0.6
+Pillow>=10.0.0  # For image processing with LLM vision
+
+# Static file serving (for test interface)
+aiofiles>=23.0.0
+
+# OpenAI (for web search via gpt-4o-mini-search-preview)
+openai>=2.9.0

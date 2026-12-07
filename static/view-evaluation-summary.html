@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluation Summary</title>
+    <link rel="stylesheet" href="/static/css/shared.css">
+    <link rel="stylesheet" href="/static/css/evaluation.css">
+    <style>
+        :root {
+            --accent: #f97316;
+            --accent-dark: #ea580c;
+        }
+        body {
+            background: #fafafa;
+        }
+        .summary-header {
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+            color: #fff;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 22px rgba(249, 115, 22, 0.25);
+            margin-bottom: 20px;
+        }
+        /* Key cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 12px;
+        }
+        .summary-card {
+            background: #fff;
+            border: 1px solid #f3f4f6;
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+        }
+        .summary-card h3 {
+            margin: 0 0 8px 0;
+            color: #0b1c4a;
+        }
+        .score-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            font-weight: 700;
+            background: #fff4e6;
+            color: #b45309;
+        }
+
+        /* Summary/Stats blocks from full view */
+        .final-score-section {
+            background: linear-gradient(135deg, #ff8c00 0%, #ff6600 100%);
+            border: 2px solid orange;
+            color: white;
+            padding: 22px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .final-score-section h2 {
+            margin-top: 0;
+            margin-bottom: 11px;
+            color: white;
+            font-size: 1.3em;
+        }
+        .final-score-display {
+            font-size: 2.6em;
+            font-weight: bold;
+            color: white;
+            margin: 15px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        .final-score-recommendation {
+            font-size: 1em;
+            color: white;
+            font-weight: 600;
+            margin-top: 11px;
+            padding: 7px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+        }
+        .summary-section {
+            background: white;
+            border: 2px solid orange;
+            color: black;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .summary-section h2 {
+            margin-top: 0;
+            color: black;
+        }
+        .summary-text {
+            font-size: 1.05em;
+            line-height: 1.8;
+            margin: 0;
+        }
+        .summary-text strong {
+            color: black;
+            font-weight: 600;
+        }
+        .red-flags-section {
+            background: white;
+            border: 2px solid orange;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .red-flag-item {
+            background: white;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .red-flag-item:last-child { margin-bottom: 0; }
+        .red-flag-message {
+            font-weight: 600;
+            color: #721c24;
+            margin-bottom: 8px;
+        }
+        .no-red-flags {
+            text-align: center;
+            padding: 20px;
+            color: #28a745;
+            font-weight: 600;
+        }
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+        .meta-item {
+            background: #fff;
+            border: 1px solid #f3f4f6;
+            border-radius: 10px;
+            padding: 12px;
+            color: #444;
+        }
+        .meta-item strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #0b1c4a;
+        }
+        .stat-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        .stat-card h3 {
+            margin: 0 0 15px 0;
+            color: #667eea;
+            font-size: 1.1em;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+        .bar-chart { margin: 10px 0; }
+        .bar-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .bar-label {
+            min-width: 140px;
+            font-weight: 600;
+            color: #0b1c4a;
+        }
+        .bar-container {
+            flex: 1;
+            height: 12px;
+            background: #f2f2f2;
+            border-radius: 999px;
+            overflow: hidden;
+        }
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+        }
+        .bar-fill.high { background: linear-gradient(90deg, #28a745 0%, #20c997 100%); }
+        .bar-fill.medium { background: linear-gradient(90deg, #ffc107 0%, #ff9800 100%); }
+        .bar-fill.low { background: linear-gradient(90deg, #dc3545 0%, #c82333 100%); }
+        .bar-value {
+            min-width: 70px;
+            text-align: right;
+            font-weight: 700;
+            color: #0b1c4a;
+        }
+        .error-box {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 14px;
+            border-radius: 10px;
+            border: 1px solid #f5c6cb;
+        }
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+        .meta-item {
+            background: #fff;
+            border: 1px solid #f3f4f6;
+            border-radius: 10px;
+            padding: 12px;
+            color: #444;
+        }
+        .meta-item strong {
+            display: block;
+            margin-bottom: 4px;
+            color: #0b1c4a;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="summary-header">
+            <h1 style="margin: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px;">
+                <span>Evaluation Summary</span>
+                <span id="summaryDocId" style="font-size: 0.65em; font-weight: 600; color: #ffedd5;"></span>
+            </h1>
+            <p id="summarySubtitle" style="margin: 8px 0 0 0; color: #ffedd5; font-size: 0.95em;">Loading...</p>
+        </div>
+
+        <div class="scrollable-content" style="display: flex; flex-direction: column; gap: 16px;">
+            <div id="summaryFinalScore"></div>
+            <div id="summaryProposalSummary"></div>
+            <div id="summaryRedFlags"></div>
+            <div id="summaryContent" class="card">
+                <p>Loading summary...</p>
+            </div>
+            <div id="summaryStats"></div>
+        </div>
+    </div>
+
+    <script src="/static/js/api.js"></script>
+    <script src="/static/js/applicant-display.js"></script>
+    <script src="/static/js/evaluation-display.js"></script>
+    <script>
+        const summaryContent = document.getElementById('summaryContent');
+        const summarySubtitle = document.getElementById('summarySubtitle');
+        const summaryDocId = document.getElementById('summaryDocId');
+        const SUMMARY_API_BASE = window.API_BASE || 'http://localhost:8000';
+        const SUMMARY_AUTH_TOKEN = window.AUTH_TOKEN || 'Bearer test-token';
+
+        function formatPercent(score) {
+            if (score === null || score === undefined) return 'N/A';
+            return (score * 100).toFixed(1) + '%';
+        }
+
+        function getScoreValue(score) {
+            if (score === null || score === undefined) return 0;
+            return Math.max(0, Math.min(1, score));
+        }
+
+        function buildModules(data) {
+            const modules = data.module_scores || {};
+            return [
+                ['Novelty', modules.novelty],
+                ['Financial', modules.financial],
+                ['Technical', modules.technical],
+                ['Impact', modules.potential_impact || modules.impact],
+                ['Commercialization', modules.commercialization],
+                ['Team', modules.team],
+            ];
+        }
+
+        async function getParserOutput(docId) {
+            try {
+                const response = await fetch(`${SUMMARY_API_BASE}/api/v1/proposals/parsed-document/${docId}`, {
+                    headers: {
+                        'Authorization': SUMMARY_AUTH_TOKEN
+                    }
+                });
+                if (!response.ok) throw new Error(`Parser fetch failed: ${response.status}`);
+                return await response.json();
+            } catch (err) {
+                console.warn('Parser output unavailable:', err.message);
+                return null;
+            }
+        }
+
+        function displayFinalScore(data) {
+            const container = document.getElementById('summaryFinalScore');
+            if (!container) return;
+            const finalScore = formatPercent(data.final_score || 0);
+            const recommendation = (data.recommendation || 'N/A').toUpperCase();
+            container.innerHTML = `
+                <div class="summary-card" style="background: linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%); color: #fff;">
+                    <h3 style="color:#fff;">Final Evaluation Score</h3>
+                    <div class="score-pill" style="background: #fff; color: var(--accent-dark);">${finalScore}</div>
+                    <p style="margin: 8px 0 0 0; color: #ffedd5;">Recommendation: ${recommendation}</p>
+                </div>
+            `;
+        }
+
+        // Extract concise summary similar to scrollable view
+        function extractProposalSummary(data, parserOutput) {
+            const sections = parserOutput?.parser_output?.sections || [];
+            const findSection = (id, titlePattern) =>
+                sections.find(s =>
+                    s.section_id === id ||
+                    s.section_id === id.toString() ||
+                    (titlePattern && s.title && s.title.toLowerCase().includes(titlePattern))
+                );
+            const extractSnippet = (text, max = 150) => {
+                if (!text) return '';
+                const t = text.trim();
+                if (t.length <= max) return t;
+                const truncated = t.substring(0, max);
+                const lastSpace = truncated.lastIndexOf(' ');
+                return (lastSpace > max * 0.7 ? truncated.substring(0, lastSpace) : truncated) + '...';
+            };
+
+            const lines = [];
+            const section1 = findSection('1', 'project title');
+            const section2 = findSection('2', 'principal implementing agency');
+            let line1 = section1 && section1.text
+                ? `This proposal, titled "${extractSnippet(section1.text, 100)}"`
+                : 'This proposal';
+            if (section2?.text) line1 += `, submitted by ${extractSnippet(section2.text, 80)}`;
+            line1 += ',';
+            lines.push(line1);
+
+            const section4 = findSection('4', 'objectives');
+            lines.push(section4?.text
+                ? `aims to ${extractSnippet(section4.text.toLowerCase(), 200)}.`
+                : 'focuses on addressing key research and development objectives.');
+
+            const section6 = findSection('6', 'technical');
+            const section7 = findSection('7', 'technical');
+            const tech = section6 || section7;
+            lines.push(tech?.text
+                ? `The technical approach involves ${extractSnippet(tech.text.toLowerCase(), 200)}.`
+                : 'The proposal outlines a comprehensive technical methodology to achieve its goals.');
+
+            const section8 = findSection('8', 'expected');
+            const section9 = findSection('9', 'budget');
+            const section10 = findSection('10', 'budget');
+            const budgetSection = section9 || section10;
+            let line4 = section8?.text
+                ? `Expected outcomes include ${extractSnippet(section8.text.toLowerCase(), 150)}`
+                : 'The proposal anticipates significant impact and outcomes';
+            if (budgetSection?.text) {
+                const budgetMatch = budgetSection.text.match(/(\d+(?:\.\d+)?)\s*(?:lakh|lakhs|crore|crores)/i);
+                if (budgetMatch) line4 += ` with a proposed budget of ${budgetMatch[1]} ${budgetMatch[2] || 'lakhs'}`;
+            }
+            line4 += '.';
+            lines.push(line4);
+
+            const finalScore = formatPercent(data.final_score || 0);
+            const recommendation = (data.recommendation || 'N/A').toUpperCase();
+            lines.push(`The evaluation resulted in a final score of ${finalScore} with a recommendation of ${recommendation}.`);
+
+            return lines.join(' ');
+        }
+
+        function displayProposalSummaryText(summary) {
+            const container = document.getElementById('summaryProposalSummary');
+            if (!container) return;
+            container.innerHTML = `
+                <div class="summary-section">
+                    <h2>Proposal Summary</h2>
+                    <p class="summary-text" style="color:#444; white-space:pre-wrap;">${summary}</p>
+                </div>
+            `;
+        }
+
+        // Extract concise red flags (reuse logic from scrollable)
+        function extractRedFlags(data, parserOutput) {
+            const sections = parserOutput?.parser_output?.sections || [];
+            const findPageForSection = (sectionId) => {
+                const s = sections.find(sec =>
+                    sec.section_id === sectionId ||
+                    sec.section_id === sectionId.toString());
+                return s ? (s.start_page || s.page || 1) : 1;
+            };
+            const result = [];
+            const addFlag = (message, section) => {
+                result.push({
+                    message: message || 'Flag',
+                    section: section || '9',
+                    page: findPageForSection(section || '9')
+                });
+            };
+            // Use provided red_flags if present
+            if (Array.isArray(data.red_flags)) {
+                data.red_flags.forEach(f => {
+                    const msg = typeof f === 'string' ? f : (f.message || 'Flag');
+                    addFlag(msg, f.section);
+                });
+            }
+            return result;
+        }
+
+        function displayRedFlags(redFlags) {
+            const container = document.getElementById('summaryRedFlags');
+            if (!container) return;
+            if (!redFlags || redFlags.length === 0) {
+                container.innerHTML = `
+                    <div class="red-flags-section">
+                        <h3>Red Flags</h3>
+                        <div class="no-red-flags">✓ No red flags identified</div>
+                    </div>
+                `;
+                return;
+            }
+            container.innerHTML = `
+                <div class="red-flags-section">
+                    <h3>Red Flags (${redFlags.length})</h3>
+                    <ul style="padding-left: 18px; color:#b45309; line-height:1.6; margin:0;">
+                        ${redFlags.map(f => `<li>${f.message}</li>`).join('')}
+                    </ul>
+                </div>
+            `;
+        }
+
+        function buildStatsContent(data) {
+            const modules = buildModules(data);
+            const bars = modules
+                .map(([label, module]) => {
+                    if (!module) return '';
+                    const score = module.score ?? module.final_score ?? module.novelty_score ?? module.financial_score ?? module.technical_score ?? module.potential_impact_score ?? module.commercialization_score ?? module.team_score ?? 0;
+                    const pct = formatPercent(score);
+                    const width = getScoreValue(score) * 100;
+                    const scoreClass = window.getScoreClass ? window.getScoreClass(score) : (score >= 0.7 ? 'high' : score >= 0.4 ? 'medium' : 'low');
+                    return `
+                        <div class="bar-item">
+                            <div class="bar-label">${label}</div>
+                            <div class="bar-container">
+                                <div class="bar-fill ${scoreClass}" style="width:${width}%;"></div>
+                            </div>
+                            <div class="bar-value">${pct}</div>
+                        </div>
+                    `;
+                })
+                .join('');
+
+            const statsContainer = document.getElementById('summaryStats');
+            if (!statsContainer) return;
+            statsContainer.innerHTML = `
+                <div class="stat-card">
+                    <h3>Stats</h3>
+                    <div class="bar-chart">
+                        ${bars || '<p style="color:#666;">No module scores available.</p>'}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderSummary(data, docId, parserOutput) {
+            const recommendation = data.recommendation || 'N/A';
+            summarySubtitle.textContent = `Recommendation: ${recommendation}`;
+            summaryDocId.textContent = docId ? `ID: ${docId}` : '';
+
+            const modules = buildModules(data);
+            const redFlagsCount = (data.red_flags && data.red_flags.length) ? data.red_flags.length : 0;
+            const meta = parserOutput?.parser_output?.metadata || {};
+            const pages = meta.total_pages || 'N/A';
+
+            // Key stats card (lightweight)
+            summaryContent.innerHTML = `
+                <div class="summary-card">
+                    <h3>Key Stats</h3>
+                    <div class="meta-grid">
+                        <div class="meta-item"><strong>Red Flags</strong>${redFlagsCount}</div>
+                        <div class="meta-item"><strong>Modules</strong>${modules.filter(m => m[1]).length}</div>
+                        <div class="meta-item"><strong>Pages Parsed</strong>${pages}</div>
+                        <div class="meta-item"><strong>Confidence</strong>${data.confidence ? formatPercent(data.confidence) : 'N/A'}</div>
+                    </div>
+                </div>
+            `;
+
+            // Auto-print if requested
+            if (window.location.hash === '#print') {
+                setTimeout(() => window.print(), 600);
+            }
+        }
+
+        async function loadSummary() {
+            const params = new URLSearchParams(window.location.search);
+            const docId = params.get('doc_id');
+            if (!docId) {
+                summaryContent.innerHTML = '<div class="error-box">Error: No document ID provided.</div>';
+                return;
+            }
+
+            try {
+                // Start parser fetch in parallel (match scrollable logic)
+                const parserPromise = getParserOutput(docId);
+
+                const getResultsFn = window.getReviewerEvaluationResults || (typeof getReviewerEvaluationResults !== 'undefined' ? getReviewerEvaluationResults : null);
+                if (!getResultsFn || typeof getResultsFn !== 'function') {
+                    throw new Error('getReviewerEvaluationResults function not available');
+                }
+
+                const data = await getResultsFn(docId);
+                if (!data) {
+                    throw new Error('Evaluation results not found.');
+                }
+
+                // Normalize if module_scores missing
+                if (!data.module_scores) {
+                    data.module_scores = {
+                        novelty: data.novelty_result || {},
+                        financial: data.financial_result || {},
+                        technical: data.technical_result || {},
+                        potential_impact: data.potential_impact_result || {},
+                        commercialization: data.commercialization_result || {},
+                        team: data.team_result || {},
+                    };
+                }
+
+                const parserOutput = await parserPromise;
+                const proposalSummary = extractProposalSummary(data, parserOutput);
+                const redFlags = extractRedFlags(data, parserOutput);
+
+                displayFinalScore(data);
+                displayProposalSummaryText(proposalSummary);
+                displayRedFlags(redFlags);
+                buildStatsContent(data);
+                renderSummary(data, docId, parserOutput);
+            } catch (err) {
+                console.error('Error loading summary:', err);
+                summaryContent.innerHTML = `<div class="error-box">Error loading summary: ${err.message}</div>`;
+                summarySubtitle.textContent = 'Error loading summary';
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadSummary);
+    </script>
+</body>
+</html>
+
